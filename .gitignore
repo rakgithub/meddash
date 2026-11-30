@@ -7,6 +7,8 @@ playwright/.cache
 .bash_history
 .cache/
 coverage
+# Assistant eval runs: local history to compare against, not source.
+apps/server/evals/assistant/results/
 
 .DS_Store
 
