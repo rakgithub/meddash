@@ -21,6 +21,15 @@ Only an eval harness and its unit tests; no app code, route or contract changes.
 seeded dev database, because the cases expect seeded product ids. It costs money, so it is not in `verify` or CI.
 `ASSISTANT_MODEL=claude-sonnet-5-5` runs the same cases on another model; the judge stays on Haiku 5.5.
 
+Added later (`results.ts`, `results.test.ts`):
+
+- **`--runs N`** (1–20) runs each case N times and reports a pass rate per case: PASS (every run), FLAKY
+  (some) or FAIL (none). One run can't tell a real change from noise; use 3–5 before comparing prompts or
+  models. It costs N times as much.
+- **Saved results.** Each run writes `apps/server/evals/assistant/results/<timestamp>.json` (git-ignored) with
+  every case's failures per run and the cost, then prints the cases whose pass rate changed since the newest
+  earlier file there. It compares rates, so runs with a different N still compare; it notes a different model.
+
 ## Decisions in this PR
 
 - **One request per case.** A conversation is scripted as history + case file + the next user text, which is
