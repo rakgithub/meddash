@@ -10,7 +10,6 @@ Say how you feel, get real products from the shelf, and check out without leavin
 ![Express](https://img.shields.io/badge/Express-222?logo=express&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Postgres_16-4169e1?logo=postgresql&logoColor=white)
 ![OpenSearch](https://img.shields.io/badge/OpenSearch-005eb8?logo=opensearch&logoColor=white)
-![Claude](https://img.shields.io/badge/Claude_Haiku_5.5-d97757?logo=anthropic&logoColor=white)
 
 <br/>
 
