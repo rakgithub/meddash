@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { ThinkingSteps } from "./ThinkingSteps";
 
 const steps = [
@@ -16,10 +16,24 @@ describe("ThinkingSteps", () => {
     expect(screen.queryByText("Understanding symptoms")).not.toBeInTheDocument();
   });
 
-  it("shows just the dots before any step is known", () => {
+  it("rotates friendly lines while no step is named, and starts over after the last", () => {
+    vi.useFakeTimers();
     render(<ThinkingSteps steps={[]} active />);
 
-    expect(screen.getByText("Thinking…")).toBeInTheDocument();
+    expect(screen.getByText("Reading what you told me…")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(2500));
+    expect(screen.getByText("Checking for warning signs…")).toBeInTheDocument();
+    // Five lines in all: four more steps come back round to the first.
+    act(() => vi.advanceTimersByTime(2500 * 4));
+    expect(screen.getByText("Reading what you told me…")).toBeInTheDocument();
+
+    vi.useRealTimers();
+  });
+
+  it("never says it is just thinking", () => {
+    render(<ThinkingSteps steps={[]} active />);
+
+    expect(screen.queryByText(/thinking/i)).not.toBeInTheDocument();
   });
 
   it("is gone once every step is done", () => {

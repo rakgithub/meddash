@@ -30,6 +30,15 @@
 .label {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+  /* Each new line drifts up into place; reduced motion turns this off in the base styles. */
+  animation: line-in var(--duration-slow) var(--ease-out);
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 @keyframes bounce {
