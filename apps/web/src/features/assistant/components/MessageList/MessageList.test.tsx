@@ -114,7 +114,59 @@ describe("MessageList", () => {
   it("shows a waiting line before the first part arrives", () => {
     render(<MessageList messages={[question, answer("streaming", "")]} onRetry={() => {}} />);
 
-    expect(screen.getByText("Thinking…")).toBeInTheDocument();
+    expect(screen.getByText("Reading what you told me…")).toBeInTheDocument();
+  });
+
+  describe("keeps showing it is working until something else does", () => {
+    const streaming = (parts: Message["parts"]): Message => ({ ...answer("streaming", ""), parts });
+    const warningChecked: Message["parts"][number] = {
+      kind: "thinking",
+      steps: [{ label: "Checking for warning signs", done: true }],
+    };
+
+    it("after the first step is done but before any words", () => {
+      render(<MessageList messages={[question, streaming([warningChecked])]} onRetry={() => {}} />);
+
+      expect(screen.getByText("Reading what you told me…")).toBeInTheDocument();
+    });
+
+    it("after a part that shows nothing, like the noted symptoms", () => {
+      const parts: Message["parts"] = [warningChecked, { kind: "symptoms", symptoms: ["cough"] }];
+      render(<MessageList messages={[question, streaming(parts)]} onRetry={() => {}} />);
+
+      expect(screen.getByText("Reading what you told me…")).toBeInTheDocument();
+    });
+
+    it("but not while a step is in progress, which shows its own label", () => {
+      const parts: Message["parts"] = [
+        { kind: "thinking", steps: [{ label: "Searching the catalogue", done: false }] },
+      ];
+      render(<MessageList messages={[question, streaming(parts)]} onRetry={() => {}} />);
+
+      expect(screen.getByText("Searching the catalogue")).toBeInTheDocument();
+      expect(screen.queryByText("Reading what you told me…")).not.toBeInTheDocument();
+    });
+
+    it("but not while words are appearing", () => {
+      const parts: Message["parts"] = [warningChecked, { kind: "text", text: "Try honey" }];
+      render(<MessageList messages={[question, streaming(parts)]} onRetry={() => {}} />);
+
+      expect(screen.queryByText("Reading what you told me…")).not.toBeInTheDocument();
+    });
+
+    it("but not while product cards load", () => {
+      const parts: Message["parts"] = [warningChecked, { kind: "products", items: [], loading: 2 }];
+      render(<MessageList messages={[question, streaming(parts)]} onRetry={() => {}} />);
+
+      expect(screen.queryByText("Reading what you told me…")).not.toBeInTheDocument();
+    });
+
+    it("and not once the reply is done", () => {
+      const done: Message = { ...answer("done", ""), parts: [warningChecked] };
+      render(<MessageList messages={[question, done]} onRetry={() => {}} />);
+
+      expect(screen.queryByText("Reading what you told me…")).not.toBeInTheDocument();
+    });
   });
 
   it("notes a stopped reply", () => {

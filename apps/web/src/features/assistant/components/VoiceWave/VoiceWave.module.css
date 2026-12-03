@@ -1,0 +1,27 @@
+/* Seven bars, as tall as one line of text, centred so they grow up and down at once. */
+.wave {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px; /* token-exempt: tighter than --space-1, which makes the bars look sparse */
+  height: var(--tap-target);
+  padding-inline: var(--space-1);
+}
+
+.bar {
+  width: 3px; /* token-exempt: a hairline bar; no size token this thin */
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  /* --level (0–1) is set every frame from the mic. */
+  transform: scaleY(var(--level, 0.15));
+  transition: transform 80ms linear; /* token-exempt: shorter than --duration-fast so bars keep up with speech */
+}
+
+/* No movement: the bars stay put at a steady middle height, still showing the mic is on. */
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transform: scaleY(0.5);
+    transition: none;
+  }
+}

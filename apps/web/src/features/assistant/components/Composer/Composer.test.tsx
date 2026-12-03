@@ -1,7 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { installFakeMicrophone, removeFakeMicrophone } from "../../../../test/fakeMicrophone";
+import { transcribe } from "../../api/transcribe";
 import { Composer } from "./Composer";
+
+vi.mock("../../api/transcribe", () => ({ transcribe: vi.fn() }));
 
 function setup(props: Partial<Parameters<typeof Composer>[0]> = {}) {
   const onSend = vi.fn();
@@ -74,5 +78,83 @@ describe("Composer", () => {
   it("shows the hint it is given, e.g. for the stage of the consultation", () => {
     const { box } = setup({ placeholder: "Ask about these suggestions…" });
     expect(box).toHaveAttribute("placeholder", "Ask about these suggestions…");
+  });
+
+  describe("voice input", () => {
+    afterEach(() => removeFakeMicrophone());
+
+    it("hides the mic where the browser can't record", () => {
+      setup();
+      expect(
+        screen.queryByRole("button", { name: "Speak instead of typing" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("adds what was said to the typed text, ready to send", async () => {
+      installFakeMicrophone();
+      vi.mocked(transcribe).mockResolvedValue("since Monday");
+      const { onSend, box } = setup();
+
+      await userEvent.type(box, "Headache ");
+      await userEvent.click(screen.getByRole("button", { name: "Speak instead of typing" }));
+      const stopButton = screen.getByRole("button", { name: "Stop recording" });
+      expect(screen.getByRole("img", { name: "Microphone level" })).toBeInTheDocument();
+      expect(stopButton).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByRole("status")).toHaveTextContent(/listening/i);
+
+      await userEvent.click(stopButton);
+
+      expect(box).toHaveValue("Headache since Monday");
+      expect(screen.queryByRole("img", { name: "Microphone level" })).not.toBeInTheDocument();
+      expect(box).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      expect(onSend).toHaveBeenCalledWith("Headache since Monday");
+    });
+
+    it("shows the one-time model download and waits to send until the text is in", async () => {
+      installFakeMicrophone();
+      let finish: (text: string) => void = () => {};
+      vi.mocked(transcribe).mockImplementation((_recording, onProgress) => {
+        onProgress(42.4);
+        return new Promise((resolve) => (finish = resolve));
+      });
+      const { box } = setup({ initialValue: "Cough" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Speak instead of typing" }));
+      await userEvent.click(screen.getByRole("button", { name: "Stop recording" }));
+
+      expect(screen.getByRole("status")).toHaveTextContent("Preparing voice input 42%…");
+      const busyMic = screen.getByRole("button", { name: "Turning speech into text" });
+      expect(busyMic).toBeDisabled();
+      expect(busyMic).toHaveAttribute("aria-busy", "true");
+      expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+
+      await act(async () => finish("and a fever"));
+      expect(box).toHaveValue("Cough and a fever");
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("says what went wrong when the mic is blocked", async () => {
+      const { getUserMedia } = installFakeMicrophone();
+      getUserMedia.mockRejectedValue(new DOMException("denied", "NotAllowedError"));
+      setup();
+
+      await userEvent.click(screen.getByRole("button", { name: "Speak instead of typing" }));
+
+      expect(screen.getByRole("alert")).toHaveTextContent(/microphone access is blocked/i);
+    });
+
+    it("shows that it is working as soon as the recording stops", async () => {
+      installFakeMicrophone();
+      vi.mocked(transcribe).mockReturnValue(new Promise(() => {}));
+      const { box } = setup({ initialValue: "Cough" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Speak instead of typing" }));
+      await userEvent.click(screen.getByRole("button", { name: "Stop recording" }));
+
+      // Visible even with text in the box, where a placeholder would be hidden.
+      expect(box).toHaveValue("Cough");
+      expect(screen.getByRole("status")).toHaveTextContent("Turning your speech into text…");
+    });
   });
 });

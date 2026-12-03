@@ -64,3 +64,40 @@
   height: 14px;
   fill: currentColor;
 }
+
+.root {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The stop square while recording, filled so it reads as "live" (beats the icon button's `fill: none`). */
+.composer .recording {
+  fill: var(--color-danger);
+  stroke: none;
+}
+
+/* Visible only while speech turns into text. */
+.status {
+  margin: 0;
+  padding-inline: var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* An open ring that turns while speech becomes text. */
+.spinner {
+  animation: spin 0.8s linear infinite; /* token-exempt: a spinner loop, not a transition */
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error {
+  margin: 0;
+  padding-inline: var(--space-5);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
