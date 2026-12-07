@@ -7,6 +7,17 @@
   list-style: none;
 }
 
+/*
+ * Infinite scroll can leave hundreds of cards on the page; the browser skips drawing the ones off
+ * screen. Only from the second page on: cards in view on load must render at once. They stay in the
+ * DOM, so find-in-page and screen readers still see them. The size keeps the scrollbar steady;
+ * `auto` remembers each card's real height once drawn.
+ */
+.grid > li:nth-child(n + 11) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 460px;
+}
+
 .message {
   padding: var(--space-12) 0;
   text-align: center;
