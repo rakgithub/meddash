@@ -38,18 +38,16 @@ test.describe("Product browsing", () => {
     );
   });
 
-  test("paginates through the results", async ({ page }) => {
+  test("loads the next page when scrolled to the end of the results", async ({ page }) => {
     await page.goto("/shop");
-    await expect(page.getByText("Page 1 of 2")).toBeVisible();
     await expect(cards(page)).toHaveCount(10);
-    await expect(page.getByText("Showing 1–10 of 12 results")).toBeVisible();
 
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Show more" }).scrollIntoViewIfNeeded();
 
-    await expect(page.getByText("Page 2 of 2")).toBeVisible();
-    await expect(page.getByText("Showing 11–12 of 12 results")).toBeVisible();
-    await expect(cards(page)).toHaveCount(2);
-    await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
+    await expect(cards(page)).toHaveCount(12);
+    await expect(page.getByText("Showing 1–12 of 12 results")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Show more" })).toBeHidden();
+    await expect(page).toHaveURL(/\/shop$/);
   });
 });
 

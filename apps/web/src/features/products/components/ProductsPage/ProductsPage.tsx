@@ -6,7 +6,7 @@ import { formatResultRange } from "../../utils/formatResultRange";
 import { looksLikeSymptom } from "../../utils/looksLikeSymptom";
 import { ActiveFilters } from "../ActiveFilters/ActiveFilters";
 import { CategoryAisles } from "../CategoryAisles/CategoryAisles";
-import { Pagination } from "../Pagination/Pagination";
+import { LoadMore } from "../LoadMore/LoadMore";
 import { ProductList } from "../ProductList/ProductList";
 import { RefinePanel } from "../RefinePanel/RefinePanel";
 import { SearchBar } from "../SearchBar/SearchBar";
@@ -27,13 +27,15 @@ function nudgeReasonFor(query: string, noResults: boolean) {
 }
 
 export function ProductsPage() {
-  const { products, pagination, status, filters, search, goToPage } = useProductSearch();
+  const { products, pagination, status, hasMore, moreStatus, filters, search, loadMore } =
+    useProductSearch();
   const facets = useFacets(filters);
   const narrow = useMediaQuery(NARROW);
   const [refineOpen, setRefineOpen] = useState(false);
   const refineButtonRef = useRef<HTMLButtonElement>(null);
 
-  const range = status === "success" && pagination ? formatResultRange(pagination) : "";
+  const range =
+    status === "success" && pagination ? formatResultRange(products.length, pagination.total) : "";
   const query = filters.q.trim();
   const noResults = status === "success" && pagination?.total === 0;
   const nudgeReason = nudgeReasonFor(query, noResults);
@@ -109,9 +111,7 @@ export function ProductsPage() {
 
           <section aria-label="Results" className={styles.results}>
             <ProductList products={products} status={status} />
-            {status === "success" && pagination && (
-              <Pagination pagination={pagination} onPageChange={goToPage} />
-            )}
+            {hasMore && <LoadMore status={moreStatus} onLoadMore={loadMore} />}
           </section>
         </div>
       </div>
