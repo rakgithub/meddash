@@ -1,17 +1,69 @@
-import { Chip } from "@meddash/design-system/components";
-import { Fragment, useEffect, useState, type AnimationEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useState, type AnimationEvent, type ReactNode } from "react";
 import { introSeen, markIntroSeen } from "../../utils/sessionFlags";
 import styles from "./Intro.module.css";
 
-/** v5's starters: the chip names the complaint, the message says it the way a visitor would. */
+/**
+ * The starters: each tile names a complaint, hints at what else it covers, and shows the aisle's capsule
+ * in a blister pocket. The message says it the way a visitor would.
+ */
 const STARTERS = [
-  { label: "Hay fever", message: "Sneezing and itchy eyes every morning since spring started." },
-  { label: "Dry cough", message: "Dry, tickly cough for three days. It keeps me up at night." },
+  {
+    label: "Hay fever",
+    hint: "Sneezing, itchy eyes, runny nose",
+    category: "allergy",
+    shape: "tablet",
+    message: "Sneezing and itchy eyes every morning since spring started.",
+  },
+  {
+    label: "Dry cough",
+    hint: "Tickly cough, sore throat, cold",
+    category: "cold-flu",
+    shape: "drop",
+    message: "Dry, tickly cough for three days. It keeps me up at night.",
+  },
   {
     label: "Can't sleep",
+    hint: "Jet lag, restless nights, stress",
+    category: "sleep-stress",
+    shape: "capsule",
     message: "Just flew in from Singapore and I can't fall asleep at night.",
   },
-];
+  {
+    label: "Aches and pains",
+    hint: "Sore muscles, stiff back, headache",
+    category: "pain-relief",
+    shape: "capsule",
+    message: "My back and shoulders ache after a long run.",
+  },
+] as const;
+
+type Starter = (typeof STARTERS)[number];
+
+/** The name is the complaint alone; the hint is read as its description. */
+function StarterTile({ starter, onPick }: { starter: Starter; onPick: () => void }) {
+  const id = useId();
+  return (
+    <button
+      type="button"
+      className={styles.tile}
+      aria-labelledby={`${id}-label`}
+      aria-describedby={`${id}-hint`}
+      onClick={onPick}
+    >
+      <span className={styles.well} aria-hidden="true">
+        <span className={styles.pill} data-category={starter.category} data-shape={starter.shape} />
+      </span>
+      <span className={styles.tileText}>
+        <span id={`${id}-label`} className={styles.tileLabel}>
+          {starter.label}
+        </span>
+        <span id={`${id}-hint`} className={styles.tileHint}>
+          {starter.hint}
+        </span>
+      </span>
+    </button>
+  );
+}
 
 const QUESTION = ["How", "are", "you", "feeling", "today?"];
 const CAPSULES = 14;
@@ -78,9 +130,9 @@ export function Intro({ composer, onStarter, footnote }: IntroProps) {
         </div>
 
         <ul className={styles.starters} aria-label="Start with" onAnimationEnd={handleAnimationEnd}>
-          {STARTERS.map(({ label, message }) => (
-            <li key={label}>
-              <Chip onClick={() => onStarter(message)}>{label}</Chip>
+          {STARTERS.map((starter) => (
+            <li key={starter.label}>
+              <StarterTile starter={starter} onPick={() => onStarter(starter.message)} />
             </li>
           ))}
         </ul>

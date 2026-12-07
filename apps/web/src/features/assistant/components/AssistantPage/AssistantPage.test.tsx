@@ -24,8 +24,8 @@ const text = (id: string, role: Message["role"], value: string): Message => ({
 });
 
 /** Renders the chat on a conversation already under way (as the provider restores it). */
-async function renderChat(messages: Message[]) {
-  saveConsultation({ messages, caseFile: emptyCaseFile, fromChat: {} });
+async function renderChat(messages: Message[], caseFile = emptyCaseFile) {
+  saveConsultation({ messages, caseFile, fromChat: {} });
   renderWithRouter(
     <AuthProvider>
       <CartProvider>
@@ -60,6 +60,19 @@ describe("AssistantPage", () => {
     );
     expect(screen.getByText("The message box")).toBeInTheDocument();
     expect(screen.getByText("The footnote")).toBeInTheDocument();
+  });
+
+  it("shows the case file beside the chat", async () => {
+    await renderChat([text("1", "user", "Headache")], {
+      ...emptyCaseFile,
+      symptoms: ["Headache"],
+      duration: "today",
+    });
+
+    const caseFile = screen.getByRole("complementary", { name: "Your case file" });
+    expect(within(caseFile).getByText("Headache")).toBeInTheDocument();
+    expect(within(caseFile).getByText("Since today")).toBeInTheDocument();
+    expect(within(caseFile).getByText("2 of 3 answered")).toBeInTheDocument();
   });
 
   it("adds a suggestion from its row, which brings up the cart bar and updates the header badge", async () => {

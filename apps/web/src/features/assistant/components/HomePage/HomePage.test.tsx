@@ -60,19 +60,25 @@ beforeEach(() => {
 });
 
 describe("HomePage", () => {
-  it("asks how you are, with three starters and the pharmacist line", async () => {
+  it("asks how you are, with four starter tiles and the pharmacist line", async () => {
     await renderHome();
 
     expect(screen.getByText("Hi, I’m your MedDash assistant.")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 1, name: "How are you feeling today?" }),
     ).toBeVisible();
-    const starters = screen.getByRole("list", { name: "Start with" });
-    expect(
-      within(starters)
-        .getAllByRole("button")
-        .map((b) => b.textContent),
-    ).toEqual(["Hay fever", "Dry cough", "Can't sleep"]);
+    const starters = within(screen.getByRole("list", { name: "Start with" })).getAllByRole(
+      "button",
+    );
+    expect(starters).toHaveLength(4);
+    expect(starters[0]).toHaveAccessibleName("Hay fever");
+    expect(starters[0]).toHaveAccessibleDescription("Sneezing, itchy eyes, runny nose");
+    expect(starters.map((b) => b.textContent)).toEqual([
+      expect.stringContaining("Hay fever"),
+      expect.stringContaining("Dry cough"),
+      expect.stringContaining("Can't sleep"),
+      expect.stringContaining("Aches and pains"),
+    ]);
     expect(messageBox()).toBeInTheDocument();
     expect(
       screen.getByText(

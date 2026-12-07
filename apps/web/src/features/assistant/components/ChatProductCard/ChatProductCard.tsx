@@ -1,4 +1,4 @@
-import { Button } from "@meddash/design-system/components";
+import { Badge, Button } from "@meddash/design-system/components";
 import { useState, type ReactElement } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../../../../lib/apiClient";
@@ -87,9 +87,12 @@ export function ChatProductCard({ recommendation, onAdded }: ChatProductCardProp
       </span>
 
       <span className={styles.body}>
-        <Link className={styles.name} to={`/products/${encodeURIComponent(product.id)}`}>
-          {product.name}
-        </Link>
+        <span className={styles.title}>
+          <Link className={styles.name} to={`/products/${encodeURIComponent(product.id)}`}>
+            {product.name}
+          </Link>
+          {fit === "best" && !locked && <Badge tone="accent">Best match</Badge>}
+        </span>
         <span className={styles.reason}>{reason}</span>
         {error && (
           <span className={styles.error} role="alert">

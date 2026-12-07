@@ -1,5 +1,8 @@
 /* One compact row: a raised tile so the products stand apart from the assistant's plain text. */
 .row {
+  transition:
+    border-color var(--duration-base) var(--ease-in-out),
+    box-shadow var(--duration-base) var(--ease-in-out);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -10,15 +13,22 @@
   background: var(--color-surface-raised);
 }
 
+/* A blister pocket, like the shop's image wells. */
+.row:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-2);
+}
+
 .thumb {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   overflow: hidden;
   border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
 }
 
 .image {
@@ -43,6 +53,13 @@
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
 }
 
 .name {
@@ -114,6 +131,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+
   .inCart {
     animation: none;
   }

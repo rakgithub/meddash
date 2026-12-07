@@ -82,14 +82,137 @@
   text-align: left;
 }
 
+/* Two tiles a row on a desktop, one per line on a phone. */
 .starters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-3);
+  width: 100%;
   margin: var(--space-6) 0 var(--space-4);
   padding: 0;
   list-style: none;
+  text-align: left;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--duration-base) var(--ease-in-out),
+    border-color var(--duration-base) var(--ease-in-out),
+    box-shadow var(--duration-base) var(--ease-in-out);
+}
+
+.tile:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
+}
+
+.tile:active {
+  transform: scale(0.98);
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* The aisle's pill sits in a blister pocket, like the product cards' image wells. */
+.well {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+
+.pill {
+  --cat: var(--color-accent);
+  display: block;
+  box-shadow:
+    inset 0 -3px 5px var(--dome-shade),
+    inset 0 2px 2px var(--sheen);
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.pill[data-shape="capsule"] {
+  width: 40px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  /* Outlined two-tone, as on the product cards, so it reads on both themes. */
+  border: 2px solid var(--cat);
+  background: linear-gradient(90deg, var(--color-surface) 50%, var(--cat) 50%);
+  rotate: -28deg;
+}
+
+.pill[data-shape="tablet"] {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--cat);
+}
+
+.pill[data-shape="drop"] {
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% var(--radius-2xs);
+  background: var(--cat);
+  rotate: -45deg;
+}
+
+.pill[data-category="allergy"] {
+  --cat: var(--cat-allergy);
+}
+
+.pill[data-category="cold-flu"] {
+  --cat: var(--cat-cold-flu);
+}
+
+.pill[data-category="sleep-stress"] {
+  --cat: var(--cat-sleep-stress);
+}
+
+.pill[data-category="pain-relief"] {
+  --cat: var(--cat-pain-relief);
+}
+
+/* Tilting the tile rolls the pill in its pocket. */
+.tile:hover .pill {
+  transform: translateY(-5px) rotate(16deg);
+}
+
+.tileText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.tileLabel {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.tileHint {
+  font-size: var(--text-md);
+  line-height: 1.4;
+  color: var(--color-text-muted);
 }
 
 /* ---------- The first run ---------- */
@@ -293,6 +416,23 @@
   animation: rise calc(var(--beat) * 1.4) var(--ease-out) calc(var(--beat) * 7.75) both;
 }
 
+/* Inside the rising list, the tiles follow one another. */
+.playing .starters li {
+  animation: rise var(--beat) var(--ease-out) both;
+}
+.playing .starters li:nth-child(1) {
+  animation-delay: calc(var(--beat) * 7.75);
+}
+.playing .starters li:nth-child(2) {
+  animation-delay: calc(var(--beat) * 7.9);
+}
+.playing .starters li:nth-child(3) {
+  animation-delay: calc(var(--beat) * 8.05);
+}
+.playing .starters li:nth-child(4) {
+  animation-delay: calc(var(--beat) * 8.2);
+}
+
 @keyframes orbit {
   0% {
     opacity: 0;
@@ -384,8 +524,14 @@
   .playing .hello,
   .playing .word,
   .playing .starters,
+  .playing .starters li,
   .playing .footnote {
     animation: none;
+  }
+
+  .tile,
+  .pill {
+    transition: none;
   }
 }
 

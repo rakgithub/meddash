@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import * as authApi from "./features/auth/api/authApi";
@@ -186,7 +186,8 @@ describe("App routes", () => {
 
     const conversation = await screen.findByRole("list", { name: "Conversation" });
     expect(conversation).toHaveTextContent("Cough");
-    expect(conversation).toHaveTextContent("Try honey.");
+    // The resent message streams its reply after the list appears, so wait for it.
+    expect(await within(conversation).findByText("Try honey.")).toBeInTheDocument();
   });
 
   it("shows the cart at /cart when signed in", async () => {
