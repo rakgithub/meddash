@@ -53,6 +53,7 @@ describe("ChatProductCard", () => {
 
     const row = screen.getByRole("article", { name: "Ibuprofen 400mg" });
     expect(row).toHaveTextContent("Brings fever down");
+    expect(row).toHaveTextContent("Best match");
     expect(n(row.textContent)).toContain("6,49 €");
     expect(
       screen.getByRole("button", { name: /^Add Ibuprofen 400mg to cart\s+6,49\s€$/ }),
@@ -79,6 +80,8 @@ describe("ChatProductCard", () => {
     expect(screen.getByRole("article")).toHaveTextContent(
       "Check first: Not suitable for children under 6 years.",
     );
+    // Only the top suggestion is marked as the best match.
+    expect(screen.getByRole("article")).not.toHaveTextContent("Best match");
   });
 
   it("says when stock is low or gone, and can't add what is gone", async () => {

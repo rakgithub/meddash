@@ -83,7 +83,12 @@ Design reference: the v5 artboards ("Minimal: v3 theme, top-right menu, new intr
    restyled: `MessageList`, `Composer`, `QuickReplies`, `ChatProductCard` (as a compact row), `SafetyAlert`
    (as the caution line), `PharmacistContact` (as the action button), and `ThinkingSteps` (as the three
    dots). The case file stays in the consultation state, because the backend uses it to ask its questions;
-   only its panel goes. The backend's compare endpoint is left in place but unused; removing it is a
+   only its panel goes.
+   **Revised 2026-12-07:** a read-only case file panel is back beside the chat on wide screens (symptoms,
+   how long, who it's for, and a three-part capsule that fills as each is answered), and the intro's three
+   starter chips became four area tiles. Refine, compare, saved consultations and the body map stay
+   removed. Design reference: the "Assistant redesign" artboard on the
+   [MedDash motion and richness mockup](https://claude.ai/artifact/VqVhBCV6noM14Vk7NLLjUh). The backend's compare endpoint is left in place but unused; removing it is a
    follow-up for the backend plan.
 7. **The cart stays a page.** Cart in the header and Checkout on the cart bar both open `/cart`, restyled to
    v5: lines with − / + steppers, a summary, and Place order, which works as today. No drawer and no

@@ -29,7 +29,37 @@
   padding: 0 var(--space-4);
 }
 
-/* Everything sits in one centred column, from the greeting to the message box. */
+/* The chat, and the case file beside it; the side is what the page width leaves after the chat. */
+.layout {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: var(--width-page);
+  margin: 0 auto;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  max-width: var(--width-chat);
+}
+
+.side {
+  flex: 0 0 calc(var(--width-page) - var(--width-chat) - var(--space-8));
+  padding-top: var(--space-8);
+}
+
+/* Stays in view while the conversation scrolls past. */
+.side > * {
+  position: sticky;
+  top: var(--space-6);
+}
+
+/* The messages and the message box sit in one column. */
 .column {
   display: flex;
   flex-direction: column;
@@ -71,6 +101,13 @@
 .paused p {
   font-size: var(--text-md);
   color: var(--color-text-muted);
+}
+
+/* Too narrow for two columns: the chat itself holds every answer, so the summary steps aside. */
+@media (max-width: 960px) {
+  .side {
+    display: none;
+  }
 }
 
 @media (max-width: 720px) {
