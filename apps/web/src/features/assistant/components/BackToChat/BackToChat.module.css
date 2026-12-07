@@ -11,7 +11,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  max-width: 1120px; /* token-exempt: the header and shop column width, so the link lines up with them */
   min-height: var(--tap-target);
   margin: 0 auto;
   padding: 0 var(--space-5);

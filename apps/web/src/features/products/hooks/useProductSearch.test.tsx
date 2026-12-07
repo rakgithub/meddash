@@ -71,38 +71,89 @@ describe("useProductSearch", () => {
     await waitFor(() => expect(searchProducts).toHaveBeenCalledTimes(2));
   });
 
-  it("keeps the filters and changes the page with goToPage", async () => {
+  it("appends the next page with loadMore, keeping the filters", async () => {
+    searchProducts.mockResolvedValue(response([ibuprofen], 1, 2));
+    const { result } = renderSearch("/?category=vitamins");
+    await waitFor(() => expect(result.current.status).toBe("success"));
+    expect(result.current.hasMore).toBe(true);
+
+    searchProducts.mockResolvedValue(response([vitaminD], 2, 2));
+    act(() => result.current.loadMore());
+    expect(result.current.moreStatus).toBe("loading");
+
+    await waitFor(() => expect(result.current.products).toEqual([ibuprofen, vitaminD]));
+    expect(searchProducts).toHaveBeenLastCalledWith(
+      { ...EMPTY_FILTERS, category: "vitamins" },
+      2,
+      expect.any(AbortSignal),
+    );
+    expect(result.current.moreStatus).toBe("idle");
+    expect(result.current.hasMore).toBe(false);
+    expect(result.current.location.search).toBe("?category=vitamins");
+  });
+
+  it("starts only one next-page request when loadMore is called twice", async () => {
+    searchProducts.mockResolvedValue(response([ibuprofen], 1, 3));
+    const { result } = renderSearch();
+    await waitFor(() => expect(result.current.status).toBe("success"));
+
+    searchProducts.mockReturnValue(new Promise(() => {}));
+    act(() => {
+      result.current.loadMore();
+      result.current.loadMore();
+    });
+
+    expect(searchProducts).toHaveBeenCalledTimes(2);
+  });
+
+  it("does nothing on loadMore when the last page is loaded", async () => {
+    searchProducts.mockResolvedValue(response());
+    const { result } = renderSearch();
+    await waitFor(() => expect(result.current.status).toBe("success"));
+
+    act(() => result.current.loadMore());
+
+    expect(searchProducts).toHaveBeenCalledTimes(1);
+    expect(result.current.hasMore).toBe(false);
+  });
+
+  it("keeps the loaded results when the next page fails", async () => {
     searchProducts.mockResolvedValue(response([ibuprofen], 1, 2));
     const { result } = renderSearch();
     await waitFor(() => expect(result.current.status).toBe("success"));
 
-    const filters = { ...EMPTY_FILTERS, category: "vitamins" };
-    act(() => result.current.search(filters));
-    await waitFor(() => expect(searchProducts).toHaveBeenCalledTimes(2));
+    searchProducts.mockRejectedValue(new Error("boom"));
+    act(() => result.current.loadMore());
 
-    act(() => result.current.goToPage(2));
+    await waitFor(() => expect(result.current.moreStatus).toBe("error"));
+    expect(result.current.status).toBe("success");
+    expect(result.current.products).toEqual([ibuprofen]);
 
-    await waitFor(() =>
-      expect(searchProducts).toHaveBeenLastCalledWith(filters, 2, expect.any(AbortSignal)),
-    );
+    searchProducts.mockResolvedValue(response([vitaminD], 2, 2));
+    act(() => result.current.loadMore());
+
+    await waitFor(() => expect(result.current.products).toEqual([ibuprofen, vitaminD]));
   });
 
-  it("goes back to page 1 on a new search", async () => {
+  it("starts over from page 1 on a new search and drops a next page still loading", async () => {
     searchProducts.mockResolvedValue(response([ibuprofen], 1, 3));
     const { result } = renderSearch();
     await waitFor(() => expect(result.current.status).toBe("success"));
-    act(() => result.current.goToPage(3));
-    await waitFor(() => expect(searchProducts).toHaveBeenCalledTimes(2));
+    searchProducts.mockReturnValue(new Promise(() => {}));
+    act(() => result.current.loadMore());
+    const moreSignal = searchProducts.mock.calls[1][2] as AbortSignal;
 
+    searchProducts.mockResolvedValue(response([vitaminD]));
     act(() => result.current.search({ ...EMPTY_FILTERS, q: "x" }));
 
-    await waitFor(() =>
-      expect(searchProducts).toHaveBeenLastCalledWith(
-        expect.objectContaining({ q: "x" }),
-        1,
-        expect.any(AbortSignal),
-      ),
+    expect(moreSignal.aborted).toBe(true);
+    await waitFor(() => expect(result.current.products).toEqual([vitaminD]));
+    expect(searchProducts).toHaveBeenLastCalledWith(
+      expect.objectContaining({ q: "x" }),
+      1,
+      expect.any(AbortSignal),
     );
+    expect(result.current.moreStatus).toBe("idle");
   });
 
   it("aborts the in-flight request on unmount", () => {
@@ -117,7 +168,7 @@ describe("useProductSearch", () => {
     expect(signal.aborted).toBe(true);
   });
 
-  it("reads the filters and page from the URL", async () => {
+  it("reads the filters from the URL and starts at page 1, ignoring an old page", async () => {
     searchProducts.mockResolvedValue(response());
 
     const { result } = renderSearch("/?q=ibu&category=pain-relief&page=2");
@@ -125,10 +176,10 @@ describe("useProductSearch", () => {
     await waitFor(() => expect(result.current.status).toBe("success"));
     const filters = { ...EMPTY_FILTERS, q: "ibu", category: "pain-relief" };
     expect(result.current.filters).toEqual(filters);
-    expect(searchProducts).toHaveBeenCalledWith(filters, 2, expect.any(AbortSignal));
+    expect(searchProducts).toHaveBeenCalledWith(filters, 1, expect.any(AbortSignal));
   });
 
-  it("writes a search and a page change to the URL of /shop", async () => {
+  it("writes a search to the URL of /shop", async () => {
     searchProducts.mockResolvedValue(response([ibuprofen], 1, 2));
     const { result } = renderSearch("/products/1");
     await waitFor(() => expect(result.current.status).toBe("success"));
@@ -136,9 +187,6 @@ describe("useProductSearch", () => {
     act(() => result.current.search({ ...EMPTY_FILTERS, q: "vitamin d", brand: "Abtei" }));
     expect(result.current.location.pathname).toBe("/shop");
     expect(result.current.location.search).toBe("?q=vitamin+d&brand=Abtei");
-
-    act(() => result.current.goToPage(2));
-    expect(result.current.location.search).toBe("?q=vitamin+d&brand=Abtei&page=2");
   });
 
   it("clears the query string when every filter is empty", async () => {

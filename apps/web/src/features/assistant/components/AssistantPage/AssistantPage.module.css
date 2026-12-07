@@ -26,40 +26,40 @@
   flex: 1;
   flex-direction: column;
   width: 100%;
-  padding: 0 var(--space-4);
 }
 
-/* The chat, and the case file beside it; the side is what the page width leaves after the chat. */
+/* The chat area, and the case file docked against the right edge of the window. */
 .layout {
   display: flex;
   flex: 1;
-  justify-content: center;
-  gap: var(--space-8);
   width: 100%;
-  max-width: var(--width-page);
-  margin: 0 auto;
 }
 
+/* A container, so suggestions can size themselves against the chat area, not the narrow column. */
 .main {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  max-width: var(--width-chat);
+  padding: 0 var(--space-4);
+  container: chat / inline-size;
 }
 
+/* Part of the app rather than a card in the page: full height, on its own surface. */
 .side {
-  flex: 0 0 calc(var(--width-page) - var(--width-chat) - var(--space-8));
-  padding-top: var(--space-8);
+  flex: 0 0 calc(var(--width-page) - var(--width-chat));
+  padding: var(--space-8) var(--space-6);
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 /* Stays in view while the conversation scrolls past. */
 .side > * {
   position: sticky;
-  top: var(--space-6);
+  top: var(--space-8);
 }
 
-/* The messages and the message box sit in one column. */
+/* The messages and the message box share one readable column, centred in the chat area. */
 .column {
   display: flex;
   flex-direction: column;
