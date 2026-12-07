@@ -65,12 +65,19 @@
   }
 }
 
-/* Two rows side by side when there is room, one per line on a phone. */
+/*
+ * Side by side when there is room, one per line on a phone. On a wide screen the suggestions break
+ * out of the chat column, centred on it, so several fit in a row. `cqi` is the chat area (`.main`
+ * on the assistant page, a container) less its side padding; where that is no wider than the
+ * column, the width is the column's and nothing moves.
+ */
 .products {
+  --breakout: max(100%, min(var(--width-page), 100cqi - 2 * var(--space-4)));
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--space-2);
-  margin: 0;
+  width: var(--breakout);
+  margin: 0 calc((100% - var(--breakout)) / 2);
   padding: 0;
   list-style: none;
 }
