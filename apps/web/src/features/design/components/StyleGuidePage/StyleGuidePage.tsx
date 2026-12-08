@@ -36,6 +36,8 @@ const PAIRS: Pair[] = [
   { fg: "--color-danger", bg: "--color-bg", kind: "text" },
   { fg: "--color-danger", bg: "--color-danger-soft", kind: "text" },
   { fg: "--color-input-border", bg: "--color-surface", kind: "edge" },
+  { fg: "--color-on-media", bg: "--color-media", kind: "text" },
+  { fg: "--color-on-media-secondary", bg: "--color-media", kind: "text" },
 ];
 
 type ThemeName = "dark" | "light";

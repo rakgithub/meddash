@@ -52,7 +52,7 @@ link, so the package needs no router. Without a provider it renders a plain `<a>
 
 | File                       | Holds                                                                      |
 | -------------------------- | -------------------------------------------------------------------------- |
-| `src/tokens.css`           | Primitives: raw values with neutral names (`--teal-700`, `--space-4`)      |
+| `src/tokens.css`           | Primitives: raw values with neutral names (`--green-700`, `--space-4`)     |
 | `src/themes.css`           | Semantic tokens per theme (`--color-accent`); dark in `:root`, then light  |
 | `src/base.css`             | Reset, body, headings font, focus ring, reduced motion, `.visually-hidden` |
 | `src/index.css`            | Imports the three above, in that order                                     |
@@ -76,13 +76,19 @@ link, so the package needs no router. Without a provider it renders a plain `<a>
 | `--color-danger`, `--color-danger-soft`            | Errors and destructive actions: text, and the fill    |
 | `--color-focus`                                    | The focus ring                                        |
 | `--color-scrim`                                    | The dimmed layer behind drawers and dialogs           |
+| `--color-foil`, `--color-foil-highlight`           | The blister-foil well behind products: edge, centre   |
+| `--color-media`                                    | The ink veil over photos and video (both themes)      |
+| `--color-on-media`, `--color-on-media-secondary`   | Text over that veil: headline, and supporting text    |
+
+`--well-bg` and `--well-shadow` draw the foil well from those tokens; `--glass` and `--glass-blur`
+are the frosted header bar.
 
 Every other token group (type, space, radii, shadows, motion, `--z-*`, layout) is the same name in
 both themes except shadows, which each theme sets for itself.
 
 ## Do and don't
 
-- Do use semantic tokens in app and component CSS. Don't use primitives (`--ink-950`, `--teal-700`)
+- Do use semantic tokens in app and component CSS. Don't use primitives (`--ink-950`, `--green-700`)
   outside `themes.css`: a theme can't re-point them.
 - Do add a token when nothing fits. Don't write a one-off value; `check-tokens` fails on raw colours,
   font sizes, weights, spacing, radii and z-index. A justified exception takes a
