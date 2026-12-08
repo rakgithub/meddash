@@ -153,6 +153,22 @@ function Part({
   }
 }
 
+/**
+ * True while a reply streams but nothing on screen shows it: no step in progress, no words appearing,
+ * no product cards loading. The server's first part is a step that is already done ("Checking for
+ * warning signs"), and the model can take seconds before its first word or between tool rounds.
+ */
+function isWaiting(message: Message): boolean {
+  if (message.status !== "streaming") return false;
+  const stepInProgress = message.parts.some(
+    (part) => part.kind === "thinking" && part.steps.some((step) => !step.done),
+  );
+  if (stepInProgress) return false;
+  const last = message.parts.at(-1);
+  if (last?.kind === "text") return false;
+  return !(last?.kind === "products" && (last.loading ?? 0) > 0);
+}
+
 function AssistantMessage({
   message,
   isLast,
@@ -170,7 +186,7 @@ function AssistantMessage({
       {message.parts.map((part, i) => (
         <Part key={i} part={part} active={streaming} actions={actions} />
       ))}
-      {streaming && message.parts.length === 0 && <ThinkingSteps steps={[]} active />}
+      {isWaiting(message) && <ThinkingSteps steps={[]} active />}
       {message.status === "stopped" && <p className={styles.note}>Stopped</p>}
       {message.status === "error" && (
         <div className={styles.error} role="alert">

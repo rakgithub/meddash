@@ -3,6 +3,8 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
+  // The speech worker (transformers.js) code-splits, which the default iife worker format can't do.
+  worker: { format: "es" },
   server: {
     port: 5173,
     proxy: {
