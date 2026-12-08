@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useConsultationContext } from "../../features/assistant";
 import { useAuth, UserMenu } from "../../features/auth";
@@ -10,12 +10,15 @@ import styles from "./AppHeader.module.css";
 export function AppHeader() {
   const { pathname } = useLocation();
   const { state } = useAuth();
-  const { restart } = useConsultationContext();
+  const { restart, messages } = useConsultationContext();
   // The auth pages keep the header quiet: no menu next to the form, only the theme.
   const slim = pathname === "/login" || pathname === "/register";
+  // The home intro runs its video up under the header; until the page scrolls, the bar sits on it.
+  const overHero = pathname === "/" && messages.length === 0;
+  const atTop = useAtTop(overHero);
 
   return (
-    <header className={styles.header}>
+    <header className={overHero && atTop ? `${styles.header} ${styles.onMedia}` : styles.header}>
       <div className={styles.inner}>
         {/* Home is the assistant: the logo starts a new conversation, with the intro. */}
         <Link className={styles.brand} to="/" onClick={restart}>
@@ -37,16 +40,16 @@ export function AppHeader() {
           <span className={styles.wordmark}>MedDash</span>
         </Link>
         {slim ? (
-          <ThemeToggle />
+          <div className={styles.actions}>
+            <ThemeToggle />
+          </div>
         ) : (
           <nav className={styles.nav} aria-label="Main">
-            <ul className={styles.list}>
-              {/* `/` is the assistant, so there the link would point at the page itself. */}
-              {pathname !== "/" && (
-                <li>
-                  <MenuLink to="/" label="Assistant" icon={<AssistantIcon />} />
-                </li>
-              )}
+            {/* The pages, in a capsule in the middle; the account and cart on the right. */}
+            <ul className={styles.capsule}>
+              <li>
+                <MenuLink to="/" label="Assistant" icon={<AssistantIcon />} />
+              </li>
               <li>
                 <MenuLink to={SHOP_PATH} label="Medicines" icon={<MedicinesIcon />} />
               </li>
@@ -55,6 +58,8 @@ export function AppHeader() {
                   <MenuLink to="/orders" label="Orders" icon={<OrdersIcon />} />
                 </li>
               )}
+            </ul>
+            <ul className={styles.actions}>
               {/* Signed in, the theme lives in the account menu. */}
               {state.status === "signed-out" && (
                 <li>
@@ -75,7 +80,22 @@ export function AppHeader() {
   );
 }
 
-/** A menu entry: icon and label, the label hidden (but still its name) on a phone. */
+/** Whether the page is scrolled to (near) its top; only listens while `watch` is on. */
+function useAtTop(watch: boolean) {
+  const [atTop, setAtTop] = useState(true);
+
+  useEffect(() => {
+    if (!watch) return;
+    const update = () => setAtTop(window.scrollY <= 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [watch]);
+
+  return atTop;
+}
+
+/** A menu entry: a pill with its label, or only its icon (the label still its name) on a phone. */
 function MenuLink({ to, label, icon }: { to: string; label: string; icon: ReactNode }) {
   return (
     // NavLink sets aria-current="page" on the entry for the current page.

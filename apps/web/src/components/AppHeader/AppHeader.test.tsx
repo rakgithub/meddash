@@ -102,11 +102,17 @@ describe("AppHeader", () => {
     expect(screen.queryByRole("button", { name: "Dark mode" })).not.toBeInTheDocument();
   });
 
-  it("hides Assistant on /", async () => {
+  it("keeps Assistant in the menu on /, marked as the current page", async () => {
     renderHeader("/");
 
     await screen.findByRole("link", { name: "Log in" });
-    expect(within(menu()).queryByRole("link", { name: "Assistant" })).not.toBeInTheDocument();
+    expect(within(menu()).getByRole("link", { name: "Assistant" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(menu()).getByRole("link", { name: "Medicines" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it.each([
