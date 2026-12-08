@@ -65,8 +65,10 @@ function StarterTile({ starter, onPick }: { starter: Starter; onPick: () => void
   );
 }
 
-const QUESTION = ["How", "are", "you", "feeling", "today?"];
-const CAPSULES = 14;
+const HEADLINE = ["Tell", "us", "how", "you", "feel."];
+
+/** The clip runs only where it adds something: a wide screen, motion welcome. Elsewhere, its still. */
+const VIDEO_QUERY = "(min-width: 761px) and (prefers-reduced-motion: no-preference)";
 
 function shouldPlay() {
   return !introSeen() && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -80,14 +82,15 @@ interface IntroProps {
 }
 
 /**
- * The front door: capsules spiral into the centre and become the message box while the question
- * arrives word by word. It plays once per tab (the logo plays it again); after that, and under reduced
- * motion, everything is simply there. The text is real text throughout, and the box can be typed into
- * at once.
+ * The front door: a full-bleed video of a pharmacy under a deep ink veil (the header floats over it),
+ * the headline, and the real message box. The first time in a tab, the words and the box rise in;
+ * after that, and under reduced motion, everything is simply there. The text is real text
+ * throughout, and the box can be typed into at once.
  */
 export function Intro({ composer, onStarter, footnote }: IntroProps) {
   // Decided once per mount, so marking it seen below doesn't stop the run that is playing.
   const [playing, setPlaying] = useState(shouldPlay);
+  const [showVideo] = useState(() => window.matchMedia(VIDEO_QUERY).matches);
 
   useEffect(markIntroSeen, []);
 
@@ -102,33 +105,47 @@ export function Intro({ composer, onStarter, footnote }: IntroProps) {
       aria-labelledby="intro-question"
       aria-busy={playing}
     >
-      <div className={styles.column}>
-        <p className={styles.hello}>Hi, I’m your MedDash assistant.</p>
-        <h1 id="intro-question" className={styles.question}>
-          {QUESTION.map((word, index) => (
-            <Fragment key={word}>
-              {index > 0 && " "}
-              <span className={index >= 3 ? `${styles.word} ${styles.accent}` : styles.word}>
-                {word}
-              </span>
-            </Fragment>
-          ))}
-        </h1>
-
-        <div className={styles.stage}>
-          {playing && (
-            <div className={styles.swarm} aria-hidden="true">
-              {Array.from({ length: CAPSULES }, (_, i) => (
-                <span key={i} className={styles.capsule} />
-              ))}
-              <span className={styles.wave} />
-              <span className={styles.wave} />
-              <span className={styles.seed} />
-            </div>
+      <div className={styles.hero}>
+        {/* Decoration only: the people in the clip are actors, not MedDash staff. */}
+        <div className={styles.media} aria-hidden="true">
+          {showVideo ? (
+            <video
+              className={styles.video}
+              src="/media/home-hero.mp4"
+              poster="/media/home-hero-poster.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+            />
+          ) : (
+            <img
+              className={styles.video}
+              src="/media/home-hero-poster-small.jpg"
+              srcSet="/media/home-hero-poster-small.jpg 900w, /media/home-hero-poster.jpg 1600w"
+              sizes="100vw"
+              alt=""
+            />
           )}
-          <div className={styles.box}>{composer}</div>
+          <div className={styles.veil} />
         </div>
 
+        <div className={styles.column}>
+          <h1 id="intro-question" className={styles.question}>
+            {HEADLINE.map((word, index) => (
+              <Fragment key={word}>
+                {index > 0 && " "}
+                <span className={styles.word}>{word}</span>
+              </Fragment>
+            ))}
+          </h1>
+          <p className={styles.subline}>In your own words. We’ll find what fits.</p>
+          <div className={styles.box}>{composer}</div>
+        </div>
+      </div>
+
+      <div className={styles.column}>
         <ul className={styles.starters} aria-label="Start with" onAnimationEnd={handleAnimationEnd}>
           {STARTERS.map((starter) => (
             <li key={starter.label}>

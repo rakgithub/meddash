@@ -72,7 +72,7 @@ test.describe("Symptom assistant", () => {
     await page.request.post("/api/auth/logout");
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "How are you feeling today?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tell us how you feel." })).toBeVisible();
     const box = page.getByRole("textbox", { name: "Describe your symptoms" });
     await box.fill("Itchy eyes");
     await box.press("Enter");
@@ -123,7 +123,7 @@ test.describe("Symptom assistant", () => {
 
     // The logo starts a new conversation.
     await page.getByRole("link", { name: "MedDash" }).click();
-    await expect(page.getByRole("heading", { name: "How are you feeling today?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tell us how you feel." })).toBeVisible();
     await expect(conversation).toHaveCount(0);
   });
 
@@ -240,7 +240,7 @@ test.describe("Symptom assistant", () => {
 
     await page.getByRole("button", { name: "Start over" }).click();
 
-    await expect(page.getByRole("heading", { name: "How are you feeling today?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tell us how you feel." })).toBeVisible();
   });
 
   test("stops a reply that is streaming", async ({ page }) => {
