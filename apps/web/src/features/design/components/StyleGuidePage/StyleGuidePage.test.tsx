@@ -12,7 +12,7 @@ describe("StyleGuidePage", () => {
     for (const name of [
       "Semantic colours",
       "Contrast",
-      "Dark surfaces",
+      "Ink and slate",
       "Type",
       "Motion",
       "Components",
@@ -29,8 +29,8 @@ describe("StyleGuidePage", () => {
     render(<StyleGuidePage />);
     const row = within(screen.getByRole("rowheader", { name: "--color-accent" }).closest("tr")!);
 
-    expect(row.getByText("mint-400")).toBeInTheDocument();
-    expect(row.getByText("teal-700")).toBeInTheDocument();
+    expect(row.getByText("green-400")).toBeInTheDocument();
+    expect(row.getByText("green-700")).toBeInTheDocument();
   });
 
   it("works out the contrast of each pair in both themes", () => {
@@ -39,9 +39,9 @@ describe("StyleGuidePage", () => {
       screen.getByRole("rowheader", { name: "--color-text on --color-bg" }).closest("tr")!,
     );
 
-    // fog-100 on ink-950 (dark) and slate-900 on mist-50 (light), as checked in the plan.
-    expect(row.getByText(/^16\.3:1/)).toBeInTheDocument();
-    expect(row.getByText(/^14\.7:1/)).toBeInTheDocument();
+    // fog-100 on ink-950 (dark) and ink-900 on porcelain-100 (light).
+    expect(row.getByText(/^16\.5:1/)).toBeInTheDocument();
+    expect(row.getByText(/^15\.4:1/)).toBeInTheDocument();
     expect(row.getAllByText("passes")).toHaveLength(2);
   });
 

@@ -63,10 +63,8 @@ describe("HomePage", () => {
   it("asks how you are, with four starter tiles and the pharmacist line", async () => {
     await renderHome();
 
-    expect(screen.getByText("Hi, I’m your MedDash assistant.")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 1, name: "How are you feeling today?" }),
-    ).toBeVisible();
+    expect(screen.getByText("In your own words. We’ll find what fits.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Tell us how you feel." })).toBeVisible();
     const starters = within(screen.getByRole("list", { name: "Start with" })).getAllByRole(
       "button",
     );
@@ -112,7 +110,7 @@ describe("HomePage", () => {
       screen.getByRole("heading", { level: 1, name: "Symptom assistant" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "How are you feeling today?" }),
+      screen.queryByRole("heading", { name: "Tell us how you feel." }),
     ).not.toBeInTheDocument();
     expect(screen.getByText(/Reviewed by pharmacists/)).toBeInTheDocument();
     // In place: no route change.
@@ -211,7 +209,7 @@ describe("HomePage", () => {
 
     await user.click(screen.getByRole("button", { name: "Start over" }));
 
-    expect(screen.getByRole("heading", { name: "How are you feeling today?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Tell us how you feel." })).toBeInTheDocument();
     expect(messageBox()).toBeInTheDocument();
   });
 
@@ -225,7 +223,7 @@ describe("HomePage", () => {
       await renderHome();
 
       expect(
-        screen.getByRole("heading", { level: 1, name: "How are you feeling today?" }),
+        screen.getByRole("heading", { level: 1, name: "Tell us how you feel." }),
       ).toBeInTheDocument();
     });
 

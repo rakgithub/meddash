@@ -1,11 +1,7 @@
-import type { Pagination } from "../types";
-
-/** "Showing 1–10 of 12 results"; empty string when there are no results. */
-export function formatResultRange({ page, pageSize, total }: Pagination): string {
-  if (total === 0) return "";
+/** "Showing 1–20 of 54 results" for the results loaded so far; empty string when there are none. */
+export function formatResultRange(shown: number, total: number): string {
+  if (total === 0 || shown === 0) return "";
   const noun = total === 1 ? "result" : "results";
-  const start = (page - 1) * pageSize + 1;
-  const end = Math.min(page * pageSize, total);
-  const range = start === end ? `${start}` : `${start}–${end}`;
+  const range = shown === 1 ? "1" : `1–${shown}`;
   return `Showing ${range} of ${total} ${noun}`;
 }

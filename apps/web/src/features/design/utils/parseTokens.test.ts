@@ -53,8 +53,8 @@ describe("parseThemes", () => {
   it("reads both themes, folding values that span lines", () => {
     const { dark, light } = parseThemes(themesCss);
 
-    expect(dark.get("--color-accent")).toBe("var(--mint-400)");
-    expect(light.get("--color-accent")).toBe("var(--teal-700)");
+    expect(dark.get("--color-accent")).toBe("var(--green-400)");
+    expect(light.get("--color-accent")).toBe("var(--green-700)");
     expect(dark.get("--shadow-1")).toMatch(/^inset 0 1px 0 var\(--sheen\), 0 1px 2px/);
     expect([...light.keys()].sort()).toEqual([...dark.keys()].sort());
   });

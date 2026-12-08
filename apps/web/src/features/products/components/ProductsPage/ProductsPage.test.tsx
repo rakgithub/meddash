@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProductsPage } from "./ProductsPage";
@@ -31,15 +31,15 @@ beforeEach(() => {
 });
 
 describe("ProductsPage header", () => {
-  it("shows the visible result range once loaded", async () => {
+  it("shows how many results are loaded once loaded", async () => {
     searchProducts.mockResolvedValue({
       items: [ibuprofen, vitaminD],
-      pagination: { page: 1, pageSize: 10, total: 12, totalPages: 2 },
+      pagination: { page: 1, pageSize: 2, total: 12, totalPages: 6 },
     });
 
     renderWithRouter(<ProductsPage />);
 
-    expect(await screen.findByText("Showing 1–10 of 12 results")).toBeInTheDocument();
+    expect(await screen.findByText("Showing 1–2 of 12 results")).toBeInTheDocument();
   });
 
   it("shows no range text while loading", () => {
@@ -61,6 +61,40 @@ describe("ProductsPage header", () => {
     await screen.findByRole("heading", { name: "Medicines", level: 1 });
     const header = screen.getByRole("banner");
     expect(header.querySelector("p")).toBeNull();
+  });
+});
+
+describe("ProductsPage infinite scroll", () => {
+  it("shows more results below the loaded ones, until there are none left", async () => {
+    searchProducts.mockResolvedValueOnce({
+      items: [ibuprofen],
+      pagination: { page: 1, pageSize: 1, total: 2, totalPages: 2 },
+    });
+    searchProducts.mockResolvedValueOnce({
+      items: [vitaminD],
+      pagination: { page: 2, pageSize: 1, total: 2, totalPages: 2 },
+    });
+    const user = userEvent.setup();
+    renderWithRouter(<ProductsPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Show more" }));
+
+    expect(await screen.findByText("Showing 1–2 of 2 results")).toBeInTheDocument();
+    const results = screen.getByRole("region", { name: "Results" });
+    expect(within(results).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
+  });
+
+  it("offers no Show more when everything fits on one page", async () => {
+    searchProducts.mockResolvedValue({
+      items: [ibuprofen],
+      pagination: { page: 1, pageSize: 10, total: 1, totalPages: 1 },
+    });
+
+    renderWithRouter(<ProductsPage />);
+
+    await screen.findByText("Showing 1 of 1 result");
+    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
   });
 });
 

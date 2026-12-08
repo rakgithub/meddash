@@ -8,7 +8,7 @@ import { Intro } from "./Intro";
 const renderIntro = (onStarter = vi.fn()) =>
   render(<Intro composer={<input aria-label="Message" />} onStarter={onStarter} footnote={null} />);
 
-const intro = () => screen.getByRole("region", { name: "How are you feeling today?" });
+const intro = () => screen.getByRole("region", { name: "Tell us how you feel." });
 
 function preferReducedMotion() {
   const matchMedia = window.matchMedia;
@@ -24,9 +24,7 @@ describe("Intro", () => {
 
     expect(intro()).toHaveAttribute("aria-busy", "true");
     // The headline is real text, and the box can be used while the intro plays.
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "How are you feeling today?",
-    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tell us how you feel.");
     expect(screen.getByRole("textbox", { name: "Message" })).toBeEnabled();
 
     act(() => endAnimation(screen.getByRole("list", { name: "Start with" })));
@@ -57,8 +55,8 @@ describe("Intro", () => {
     renderIntro();
 
     expect(intro()).toHaveAttribute("aria-busy", "false");
-    expect(screen.getByText("Hi, I’m your MedDash assistant.")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "How are you feeling today?" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Tell us how you feel." })).toBeVisible();
+    expect(screen.getByText("In your own words. We’ll find what fits.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Hay fever" })).toBeVisible();
   });
 

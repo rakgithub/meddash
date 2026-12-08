@@ -57,7 +57,7 @@ describe("App routes", () => {
   it("opens on the assistant at /, without the footer", async () => {
     renderWithRouter(<WithLocation />, "/");
     expect(
-      await screen.findByRole("heading", { name: "How are you feeling today?", level: 1 }),
+      await screen.findByRole("heading", { name: "Tell us how you feel.", level: 1 }),
     ).toBeInTheDocument();
     expect(screen.getByText("At /")).toBeInTheDocument();
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
@@ -70,7 +70,7 @@ describe("App routes", () => {
     renderWithRouter(<WithLocation />, route);
     expect(await screen.findByText(where)).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "How are you feeling today?", level: 1 }),
+      screen.getByRole("heading", { name: "Tell us how you feel.", level: 1 }),
     ).toBeInTheDocument();
   });
 
@@ -148,7 +148,7 @@ describe("App routes", () => {
     await user.click(screen.getByRole("button", { name: "Log out" }));
 
     expect(
-      await screen.findByRole("heading", { name: "How are you feeling today?", level: 1 }),
+      await screen.findByRole("heading", { name: "Tell us how you feel.", level: 1 }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Log in" })).toBeInTheDocument();
   });
@@ -264,7 +264,7 @@ describe("App routes", () => {
       await user.click(screen.getByRole("link", { name: "MedDash" }));
 
       expect(screen.queryByRole("list", { name: "Conversation" })).not.toBeInTheDocument();
-      expect(screen.getByRole("region", { name: "How are you feeling today?" })).toHaveAttribute(
+      expect(screen.getByRole("region", { name: "Tell us how you feel." })).toHaveAttribute(
         "aria-busy",
         "true",
       );
@@ -319,7 +319,7 @@ describe("App routes", () => {
       await screen.findByRole("heading", { name: "Medicines", level: 1 });
       await user.click(screen.getByRole("link", { name: "Assistant" }));
 
-      expect(screen.getByRole("region", { name: "How are you feeling today?" })).toHaveAttribute(
+      expect(screen.getByRole("region", { name: "Tell us how you feel." })).toHaveAttribute(
         "aria-busy",
         "false",
       );
