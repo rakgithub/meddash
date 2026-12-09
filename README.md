@@ -137,7 +137,7 @@ The server checks these at startup and names any that are wrong.
 | `pnpm search:reindex`       | Rebuild the OpenSearch index from Postgres                         |
 | `pnpm test` / `test:e2e`    | Unit tests, or Playwright against the real API                     |
 | `pnpm verify`               | **Definition of done**: lint, format, types, tests, build, e2e (CI runs the same) |
-| `pnpm assistant:eval`       | Assistant evals on the real model (costs money, so it's not in CI) |
+| `pnpm assistant:eval`       | Assistant evals on the real model (costs money, so it's not in CI); results go to Langfuse when its keys are set |
 
 ## 📂 Layout
 
