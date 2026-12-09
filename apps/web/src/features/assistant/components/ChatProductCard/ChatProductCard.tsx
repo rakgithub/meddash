@@ -36,7 +36,7 @@ const ICONS: Record<DosageFormKind, ReactElement> = {
   cream: <path d="M8 21h8l-1-12H9zM9 9l1-4h4l1 4M10 5V3h4v2" />,
 };
 
-/** A suggested product as one compact row: picture, name, why it was picked, and Add · price. */
+/** A suggested product as a card: picture and name, why it was picked, then Add · price at the foot. */
 export function ChatProductCard({ recommendation, onAdded }: ChatProductCardProps) {
   const { product, reason, fit, caution } = recommendation;
   const { state: cart, addItem } = useCart();
@@ -64,54 +64,59 @@ export function ChatProductCard({ recommendation, onAdded }: ChatProductCardProp
 
   return (
     <article
-      className={locked ? `${styles.row} ${styles.locked}` : styles.row}
+      className={locked ? `${styles.card} ${styles.locked}` : styles.card}
       aria-label={product.name}
     >
-      <span className={styles.thumb}>
-        {showImage ? (
-          <img
-            className={styles.image}
-            src={product.imageUrl ?? undefined}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            width={48}
-            height={48}
-            onError={() => setFailedUrl(product.imageUrl)}
-          />
-        ) : (
-          <svg className={styles.placeholder} viewBox="0 0 24 24" aria-hidden="true">
-            {ICONS[dosageFormKind(product.dosageForm) ?? "tablet"]}
-          </svg>
-        )}
-      </span>
-
-      <span className={styles.body}>
-        <span className={styles.title}>
+      <div className={styles.head}>
+        <span className={styles.thumb}>
+          {showImage ? (
+            <img
+              className={styles.image}
+              src={product.imageUrl ?? undefined}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width={56}
+              height={56}
+              onError={() => setFailedUrl(product.imageUrl)}
+            />
+          ) : (
+            <svg className={styles.placeholder} viewBox="0 0 24 24" aria-hidden="true">
+              {ICONS[dosageFormKind(product.dosageForm) ?? "tablet"]}
+            </svg>
+          )}
+        </span>
+        <div className={styles.title}>
           <Link className={styles.name} to={`/products/${encodeURIComponent(product.id)}`}>
             {product.name}
           </Link>
           {fit === "best" && !locked && <Badge tone="accent">Best match</Badge>}
-        </span>
-        <span className={styles.reason}>{reason}</span>
-        {error && (
-          <span className={styles.error} role="alert">
-            {error}
-          </span>
-        )}
-        {caution && (
-          <span className={styles.caution}>
-            <span className="visually-hidden">Check first: </span>
-            {caution}
-          </span>
-        )}
-      </span>
+        </div>
+      </div>
 
-      <span className={styles.end}>
+      {reason && <p className={styles.reason}>{reason}</p>}
+      {caution && (
+        <p className={styles.caution}>
+          <span className="visually-hidden">Check first: </span>
+          {caution}
+        </p>
+      )}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+
+      {/* Pinned to the bottom, so the actions line up across a row of cards. */}
+      <div className={styles.foot}>
         {locked ? (
-          <span className={styles.rx}>Needs a prescription</span>
+          <span className={styles.note}>Needs a prescription</span>
         ) : (
           <>
+            {/* Low and out of stock are worth a word; plain "In stock" is not. */}
+            {product.stockQuantity <= LOW_STOCK_THRESHOLD && (
+              <span className={styles.note}>{formatStock(product.stockQuantity)}</span>
+            )}
             {inCart ? (
               <Link className={styles.inCart} to="/cart">
                 In cart
@@ -132,13 +137,9 @@ export function ChatProductCard({ recommendation, onAdded }: ChatProductCardProp
                 {formatPrice(product.price)}
               </Button>
             )}
-            {/* Low and out of stock are worth a word in a compact row; plain "In stock" is not. */}
-            {product.stockQuantity <= LOW_STOCK_THRESHOLD && (
-              <span className={styles.stock}>{formatStock(product.stockQuantity)}</span>
-            )}
           </>
         )}
-      </span>
+      </div>
     </article>
   );
 }
