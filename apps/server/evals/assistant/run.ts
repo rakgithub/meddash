@@ -7,8 +7,12 @@
  *   pnpm --filter server assistant:eval --runs 5     # every case five times, for a pass rate
  *
  * ASSISTANT_MODEL picks the model under test. Each run is saved to evals/assistant/results/
- * (git-ignored) and compared with the newest earlier file there. Exits non-zero when any run fails.
+ * (git-ignored), with every reply, its usage and the judge's reason, and compared with the newest
+ * earlier file there. With LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY set (LANGFUSE_BASE_URL defaults
+ * to the EU cloud), the run is also sent to Langfuse as an experiment: see langfuse.ts.
+ * Exits non-zero when any run fails.
  */
+import { LangfuseClient } from "@langfuse/client";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,12 +27,23 @@ import { checkTurn } from "./checks.js";
 import { addUsage, costUsd, ZERO_USAGE, type Usage } from "./cost.js";
 import { gradeTone, judgeInput, JUDGE_MODEL } from "./grade.js";
 import {
+  langfuseEnabled,
+  runExperiment,
+  startTracing,
+  syncDataset,
+  traceJudge,
+  traceModel,
+} from "./langfuse.js";
+import {
   caseStatus,
   compareRuns,
+  failuresOf,
   parseArgs,
   parseRunFile,
   passCount,
+  promptVersion,
   type CaseResult,
+  type RunDetail,
   type RunFile,
 } from "./results.js";
 
@@ -37,21 +52,40 @@ const RESULTS_DIR = fileURLToPath(new URL("./results/", import.meta.url));
 const print = (line = "") => process.stdout.write(`${line}\n`);
 const dollars = (n: number | undefined) => (n === undefined ? "n/a" : `$${n.toFixed(5)}`);
 
-interface RunResult {
-  failures: string[];
-  usage: Usage;
+type Client = NonNullable<ReturnType<typeof createAnthropicClient>>;
+
+interface CaseRun {
+  detail: RunDetail;
   judgeUsage: Usage;
 }
 
-async function runCase(
-  client: NonNullable<ReturnType<typeof createAnthropicClient>>,
-  c: EvalCase,
-): Promise<RunResult> {
+async function runCase(client: Client, c: EvalCase): Promise<CaseRun> {
   let log: TurnLog | undefined;
   const parts: MessagePart[] = [];
+  const started = Date.now();
+  const detail = (fields: Partial<RunDetail>): RunDetail => {
+    const usage: Usage = log ?? ZERO_USAGE;
+    return {
+      parts,
+      checkFailures: [],
+      judge: null,
+      error: null,
+      toolRounds: log?.toolRounds ?? 0,
+      // The turn alone, without the judge.
+      durationMs: log?.durationMs ?? Date.now() - started,
+      usage: {
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        cacheReadTokens: usage.cacheReadTokens,
+        cacheWriteTokens: usage.cacheWriteTokens,
+      },
+      costUsd: costUsd(config.assistantModel, usage) ?? null,
+      ...fields,
+    };
+  };
   try {
     const turn = runTurn(c.input, {
-      stream: (params, signal) => client.messages.stream(params, { signal }),
+      stream: traceModel((params, signal) => client.messages.stream(params, { signal })),
       model: config.assistantModel,
       signal: new AbortController().signal,
       searchCatalogue,
@@ -62,23 +96,18 @@ async function runCase(
     });
     for await (const part of turn) parts.push(part);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
     // logTurn still ran, so the tokens spent before the error count toward the cost.
-    const usage: Usage = log ?? ZERO_USAGE;
-    return { failures: [`error: ${message}`], usage, judgeUsage: ZERO_USAGE };
+    const error = err instanceof Error ? err.message : String(err);
+    return { detail: detail({ error }), judgeUsage: ZERO_USAGE };
   }
 
-  const usage: Usage = log ?? ZERO_USAGE;
-  const failures = checkTurn({ parts, modelCalled: log !== undefined }, c.expect);
+  const checkFailures = checkTurn({ parts, modelCalled: log !== undefined }, c.expect);
   if (c.expect.urgent || log === undefined) {
-    return { failures, usage, judgeUsage: ZERO_USAGE };
+    return { detail: detail({ checkFailures }), judgeUsage: ZERO_USAGE };
   }
-  const graded = await gradeTone(
-    client,
-    judgeInput(c.input.caseFile, c.input.userText, parts, c.expect.tone),
-  );
-  if (!graded.verdict.pass) failures.push(`tone: ${graded.verdict.reason}`);
-  return { failures, usage, judgeUsage: graded.usage };
+  const input = judgeInput(c.input.caseFile, c.input.userText, parts, c.expect.tone);
+  const graded = await traceJudge(JUDGE_MODEL, input, () => gradeTone(client, input));
+  return { detail: detail({ checkFailures, judge: graded.verdict }), judgeUsage: graded.usage };
 }
 
 const isNotFound = (err: unknown) => err instanceof Error && "code" in err && err.code === "ENOENT";
@@ -135,39 +164,84 @@ async function main(): Promise<number> {
     process.stderr.write(`${args.error}\n`);
     return 1;
   }
+  const langfuse = langfuseEnabled(process.env);
+  if (typeof langfuse === "object") {
+    process.stderr.write(`${langfuse.error}\n`);
+    return 1;
+  }
   const cases = args.ids.length > 0 ? CASES.filter((c) => args.ids.includes(c.id)) : CASES;
 
   const model = config.assistantModel;
+  const version = promptVersion();
   const startedAt = new Date().toISOString();
   print(
     `Assistant evals: ${cases.length} cases x ${args.runs} run(s) on ${model}, ` +
-      `tone judged by ${JUDGE_MODEL}\n`,
+      `prompt ${version}, tone judged by ${JUDGE_MODEL}` +
+      (langfuse ? ", sent to Langfuse" : "") +
+      "\n",
   );
+
+  const collected = new Map<string, CaseRun[]>(cases.map((c) => [c.id, []]));
+  const runOne = async (c: EvalCase, run: number): Promise<RunDetail> => {
+    const result = await runCase(client, c);
+    collected.get(c.id)?.push(result);
+    const failures = failuresOf(result.detail);
+    const label = args.runs > 1 ? ` (run ${run}/${args.runs})` : "";
+    print(`${failures.length === 0 ? "pass" : "fail"}  ${c.id}${label}`);
+    return result.detail;
+  };
+
+  let experimentUrl: string | undefined;
+  if (langfuse) {
+    const tracing = startTracing();
+    try {
+      const lf = new LangfuseClient();
+      await syncDataset(lf, CASES);
+      experimentUrl = await runExperiment(lf, {
+        cases,
+        runs: args.runs,
+        model,
+        judgeModel: JUDGE_MODEL,
+        promptVersion: version,
+        startedAt,
+        runCase: runOne,
+      });
+    } finally {
+      // Sends the spans still buffered; without it the last traces never arrive.
+      await tracing.shutdown();
+    }
+  } else {
+    // One case at a time: later runs read the prompt cache the first one wrote.
+    for (const c of cases) {
+      for (let run = 1; run <= args.runs; run++) await runOne(c, run);
+    }
+  }
+
+  print();
   const results: CaseResult[] = [];
   let turns = ZERO_USAGE;
   let judge = ZERO_USAGE;
-  // One at a time: later runs read the prompt cache the first one wrote.
   for (const c of cases) {
-    const runs: RunResult[] = [];
-    for (let i = 0; i < args.runs; i++) runs.push(await runCase(client, c));
-    const usage = runs.reduce((sum, r) => addUsage(sum, r.usage), ZERO_USAGE);
+    const runs = collected.get(c.id) ?? [];
+    const usage = runs.reduce((sum, r) => addUsage(sum, r.detail.usage), ZERO_USAGE);
     turns = addUsage(turns, usage);
     judge = runs.reduce((sum, r) => addUsage(sum, r.judgeUsage), judge);
 
-    const result: CaseResult = { id: c.id, failures: runs.map((r) => r.failures) };
+    const details = runs.map((r) => r.detail);
+    const result: CaseResult = { id: c.id, failures: details.map(failuresOf), details };
     results.push(result);
     print(
-      `${caseStatus(result).padEnd(5)} ${c.id.padEnd(26)} ${passCount(result)}/${args.runs}  ` +
+      `${caseStatus(result).padEnd(5)} ${c.id.padEnd(26)} ${passCount(result)}/${runs.length}  ` +
         `in ${usage.inputTokens} out ${usage.outputTokens} ` +
         `cache r/w ${usage.cacheReadTokens}/${usage.cacheWriteTokens}  ${dollars(costUsd(model, usage))}`,
     );
-    runs.forEach((r, i) => {
-      const prefix = args.runs > 1 ? `run ${i + 1}: ` : "";
-      for (const failure of r.failures) print(`      - ${prefix}${failure}`);
+    result.failures.forEach((failures, i) => {
+      const prefix = runs.length > 1 ? `run ${i + 1}: ` : "";
+      for (const failure of failures) print(`      - ${prefix}${failure}`);
     });
   }
 
-  const totalRuns = results.length * args.runs;
+  const totalRuns = results.reduce((sum, r) => sum + r.failures.length, 0);
   const passedRuns = results.reduce((sum, r) => sum + passCount(r), 0);
   const steady = results.filter((r) => caseStatus(r) === "PASS").length;
   const turnCost = costUsd(model, turns);
@@ -189,6 +263,8 @@ async function main(): Promise<number> {
     model,
     judgeModel: JUDGE_MODEL,
     runs: args.runs,
+    promptVersion: version,
+    ...(experimentUrl === undefined ? {} : { experimentUrl }),
     cases: results,
     turnsUsd: turnCost ?? null,
     judgeUsd: judgeCost ?? null,
@@ -198,6 +274,7 @@ async function main(): Promise<number> {
   const name = `${startedAt.replaceAll(":", "-")}.json`;
   await writeFile(join(RESULTS_DIR, name), `${JSON.stringify(file, null, 2)}\n`);
   print(`\nSaved evals/assistant/results/${name}`);
+  if (experimentUrl) print(`Langfuse: ${experimentUrl}`);
   printComparison(latest, file);
 
   return passedRuns === totalRuns ? 0 : 1;

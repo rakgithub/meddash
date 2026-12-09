@@ -29,6 +29,18 @@ Added later (`results.ts`, `results.test.ts`):
 - **Saved results.** Each run writes `apps/server/evals/assistant/results/<timestamp>.json` (git-ignored) with
   every case's failures per run and the cost, then prints the cases whose pass rate changed since the newest
   earlier file there. It compares rates, so runs with a different N still compare; it notes a different model.
+- **Full run detail** (2026-12-09). Each run in the JSON also keeps the streamed parts, the code-check failures,
+  the judge's verdict, tool rounds, duration, tokens and cost, plus a `promptVersion`: a hash of the system
+  prompt, tools and limits, so a change in results can be traced to a prompt change.
+- **Langfuse** (2026-12-09, `langfuse.ts`). With `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` in
+  `apps/server/.env` (`LANGFUSE_BASE_URL` defaults to the EU cloud), the cases are upserted as the
+  `assistant-evals` dataset and each eval becomes an experiment run on it, named after the model, prompt version
+  and start time. Every model call and the judge are generations with tokens and our cost; each item gets
+  `passed`, `checks` and `tone` scores with the reasons as comments. Runs compare side by side in Langfuse's
+  dataset view. `--runs N` records N attempts in one experiment, so scores and cost average over them. Without
+  the keys nothing is sent and the local JSON is unchanged. New dev dependencies: `@langfuse/client`,
+  `@langfuse/tracing`, `@langfuse/otel`, `@opentelemetry/sdk-node`. Production tracing stays with the
+  [observability plan](../observability/README.md) (Grafana); this is for evals only, whose cases are synthetic.
 
 ## Decisions in this PR
 

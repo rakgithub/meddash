@@ -1,12 +1,62 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
+import { messagePartSchema } from "../../src/schemas/assistant.schema.js";
+import { SYSTEM_PROMPT } from "../../src/services/assistant/prompt.js";
+import { MAX_TOKENS, MAX_TOOL_ROUNDS } from "../../src/services/assistant/runTurn.js";
+import { TOOLS } from "../../src/services/assistant/tools.js";
+import { verdictSchema } from "./grade.js";
 
 /** Upper bound on --runs, so a typo can't start a run costing hundreds of times the usual. */
 export const MAX_RUNS = 20;
+
+/**
+ * A short hash of everything that shapes the model's behaviour besides the model itself, so a
+ * change in results can be traced to a prompt or tool change without bumping a number by hand.
+ */
+export function promptVersion(): string {
+  const shape = JSON.stringify([SYSTEM_PROMPT, TOOLS, MAX_TOKENS, MAX_TOOL_ROUNDS]);
+  return createHash("sha256").update(shape).digest("hex").slice(0, 12);
+}
+
+const usageSchema = z.object({
+  inputTokens: z.number(),
+  outputTokens: z.number(),
+  cacheReadTokens: z.number(),
+  cacheWriteTokens: z.number(),
+});
+
+/** Everything one run of a case produced, so a failure can be read without running it again. */
+export const runDetailSchema = z.object({
+  parts: z.array(messagePartSchema),
+  /** Code-check failures, without the judge's verdict. */
+  checkFailures: z.array(z.string()),
+  /** Null when the judge didn't run: a red-flag case, or the turn failed. */
+  judge: verdictSchema.nullable(),
+  /** The thrown error's message when the turn failed. */
+  error: z.string().nullable(),
+  toolRounds: z.number(),
+  durationMs: z.number(),
+  usage: usageSchema,
+  /** Null when the model has no price in cost.ts. */
+  costUsd: z.number().nullable(),
+});
+export type RunDetail = z.infer<typeof runDetailSchema>;
+
+/** The failure lines a run is judged by: an error, the code checks, then the judge. */
+export function failuresOf(run: RunDetail): string[] {
+  return [
+    ...(run.error === null ? [] : [`error: ${run.error}`]),
+    ...run.checkFailures,
+    ...(run.judge && !run.judge.pass ? [`tone: ${run.judge.reason}`] : []),
+  ];
+}
 
 const caseResultSchema = z.object({
   id: z.string(),
   /** One list per run; an empty list is a passing run. */
   failures: z.array(z.array(z.string())),
+  /** One per run, in the same order as `failures`. Missing in files saved before it existed. */
+  details: z.array(runDetailSchema).optional(),
 });
 export type CaseResult = z.infer<typeof caseResultSchema>;
 
@@ -16,6 +66,10 @@ export const runFileSchema = z.object({
   model: z.string(),
   judgeModel: z.string(),
   runs: z.number().int().positive(),
+  /** Missing in files saved before it existed. */
+  promptVersion: z.string().optional(),
+  /** The run in Langfuse, when it was sent there. */
+  experimentUrl: z.string().optional(),
   cases: z.array(caseResultSchema),
   /** Null when the model has no price in cost.ts. */
   turnsUsd: z.number().nullable(),

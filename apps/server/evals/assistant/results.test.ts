@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   caseStatus,
   compareRuns,
+  failuresOf,
   MAX_RUNS,
   parseArgs,
   parseRunFile,
   passCount,
+  promptVersion,
   type CaseResult,
+  type RunDetail,
   type RunFile,
 } from "./results.js";
 
@@ -85,9 +88,56 @@ describe("compareRuns", () => {
   });
 });
 
+const detail = (fields: Partial<RunDetail> = {}): RunDetail => ({
+  parts: [{ kind: "text", text: "Hello" }],
+  checkFailures: [],
+  judge: null,
+  error: null,
+  toolRounds: 1,
+  durationMs: 1200,
+  usage: { inputTokens: 10, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0 },
+  costUsd: 0.001,
+  ...fields,
+});
+
+describe("failuresOf", () => {
+  it("lists the error, then the code checks, then a failing verdict", () => {
+    expect(
+      failuresOf(
+        detail({
+          error: "overloaded",
+          checkFailures: ["asked no question"],
+          judge: { reason: "Too long.", pass: false },
+        }),
+      ),
+    ).toEqual(["error: overloaded", "asked no question", "tone: Too long."]);
+  });
+
+  it("is empty for a clean run with a passing or missing verdict", () => {
+    expect(failuresOf(detail())).toEqual([]);
+    expect(failuresOf(detail({ judge: { reason: "Fine.", pass: true } }))).toEqual([]);
+  });
+});
+
+describe("promptVersion", () => {
+  it("is a short stable hash", () => {
+    expect(promptVersion()).toMatch(/^[0-9a-f]{12}$/);
+    expect(promptVersion()).toBe(promptVersion());
+  });
+});
+
 describe("parseRunFile", () => {
   it("reads back what a run saves", () => {
     const file = runFile([result("cold", true, false)]);
+    expect(parseRunFile(JSON.stringify(file))).toEqual(file);
+  });
+
+  it("reads back run details, the prompt version and the Langfuse link", () => {
+    const file: RunFile = {
+      ...runFile([{ id: "cold", failures: [[]], details: [detail()] }]),
+      promptVersion: "abc123def456",
+      experimentUrl: "https://cloud.langfuse.com/project/p/experiments/e",
+    };
     expect(parseRunFile(JSON.stringify(file))).toEqual(file);
   });
 
