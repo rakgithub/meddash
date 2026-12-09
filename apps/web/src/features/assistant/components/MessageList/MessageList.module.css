@@ -66,18 +66,14 @@
 }
 
 /*
- * Side by side when there is room, one per line on a phone. On a wide screen the suggestions break
- * out of the chat column, centred on it, so several fit in a row. `cqi` is the chat area (`.main`
- * on the assistant page, a container) less its side padding; where that is no wider than the
- * column, the width is the column's and nothing moves.
+ * Side by side when there is room, one per line on a phone. They stay in the chat column, lined up
+ * with the reply's text; a fixed track width keeps two cards the same size as three.
  */
 .products {
-  --breakout: max(100%, min(var(--width-page), 100cqi - 2 * var(--space-4)));
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--space-2);
-  width: var(--breakout);
-  margin: 0 calc((100% - var(--breakout)) / 2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-3);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -103,8 +99,9 @@
   }
 }
 
+/* About the height of a card with a two-line reason. */
 .skeleton {
-  height: 66px;
+  height: 168px;
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
   animation: pulse 1.4s var(--ease-in-out) infinite;
@@ -132,27 +129,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .streaming .text:last-child p:last-child::after,
-  /* Suggestions arrive one after another, best first. */
-.products > li {
-    animation: arrive var(--duration-slow) var(--ease-out) both;
-  }
-  .products > li:nth-child(2) {
-    animation-delay: 90ms;
-  }
-  .products > li:nth-child(3) {
-    animation-delay: 180ms;
-  }
-  .products > li:nth-child(n + 4) {
-    animation-delay: 270ms;
-  }
-
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-
+  .products > li,
   .skeleton {
     animation: none;
   }

@@ -152,3 +152,16 @@ design system (needs D3). Plan: [`docs/plans/assistant-first-redesign/`](plans/a
 - [ ] R3 — The assistant becomes home, with the intro
 - [ ] R4 — Shopping from the chat
 - [ ] R5 — Cart page and back to the assistant
+
+## Track — Observability (OpenTelemetry)
+
+One trace per user action, from the browser through the API, Postgres and every model call, with logs and
+metrics linked to it and alerts on top. No health data in any span, log or metric. Plan:
+[`docs/plans/observability/`](plans/observability/README.md).
+
+- [ ] O1 — OTel on the server: traces and the trace id
+- [ ] O2 — Structured logs linked to traces
+- [ ] O3 — Assistant instrumentation (GenAI conventions)
+- [ ] O4 — Metrics, dashboards and alerts
+- [ ] O5 — Browser: Faro, error boundary and the trace id for users
+- [ ] O6 — Production setup and runbook
