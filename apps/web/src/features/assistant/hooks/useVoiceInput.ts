@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ApiError } from "../../../lib/apiClient";
 import { transcribe } from "../api/transcribe";
 
 export type VoiceStatus = "idle" | "recording" | "transcribing";
@@ -9,24 +10,18 @@ const MAX_RECORDING_MS = 60_000;
 const MIC_BLOCKED = "Microphone access is blocked. Allow it in your browser settings to speak.";
 const NOTHING_HEARD = "Didn't catch that. Try again, closer to the mic.";
 const FAILED = "Couldn't turn your speech into text. Try again, or type instead.";
+const TOO_MANY = "You've used voice input a lot just now. Type instead, or try again later.";
 
 function isSupported() {
-  return (
-    typeof MediaRecorder !== "undefined" &&
-    typeof AudioContext !== "undefined" &&
-    typeof Worker !== "undefined" &&
-    navigator.mediaDevices?.getUserMedia !== undefined
-  );
+  return typeof MediaRecorder !== "undefined" && navigator.mediaDevices?.getUserMedia !== undefined;
 }
 
 /**
- * Records from the mic and turns it into text with Whisper in the browser. `onText` gets what was
- * said once the recording is stopped and transcribed.
+ * Records from the mic and turns it into text on the server. `onText` gets what was said once the
+ * recording is stopped and transcribed.
  */
 export function useVoiceInput(onText: (text: string) => void) {
   const [status, setStatus] = useState<VoiceStatus>("idle");
-  /** The model download in percent, only while it downloads. */
-  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** The live mic, only while recording, for the level meter. */
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -49,14 +44,13 @@ export function useVoiceInput(onText: (text: string) => void) {
   async function finish(recording: Blob) {
     setStatus("transcribing");
     try {
-      const text = await transcribe(recording, setDownloadProgress);
+      const text = await transcribe(recording);
       if (text === "") setError(NOTHING_HEARD);
       else onText(text);
-    } catch {
-      setError(FAILED);
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 429 ? TOO_MANY : FAILED);
     } finally {
       setStatus("idle");
-      setDownloadProgress(null);
     }
   }
 
@@ -97,5 +91,5 @@ export function useVoiceInput(onText: (text: string) => void) {
     recorderRef.current?.stop();
   }
 
-  return { isSupported: isSupported(), status, stream, downloadProgress, error, start, stop };
+  return { isSupported: isSupported(), status, stream, error, start, stop };
 }

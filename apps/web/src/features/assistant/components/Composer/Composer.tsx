@@ -20,15 +20,10 @@ interface ComposerProps {
 /** The API rejects longer messages (`MAX_USER_TEXT` on the server). */
 const MAX_MESSAGE_LENGTH = 1000;
 
-function voiceHint(status: VoiceStatus, downloadProgress: number | null): string | null {
+function voiceHint(status: VoiceStatus): string | null {
   if (status === "recording") return "Listening… tap the mic again when you're done";
-  if (status !== "transcribing") return null;
-  // The model loads once per page: downloaded on first use, read from the browser's cache after
-  // that. Neither is worth a "download" message, so the wording covers both.
-  if (downloadProgress !== null && downloadProgress < 100) {
-    return `Preparing voice input ${Math.round(downloadProgress)}%…`;
-  }
-  return "Turning your speech into text…";
+  if (status === "transcribing") return "Turning your speech into text…";
+  return null;
 }
 
 export function Composer({
@@ -42,7 +37,7 @@ export function Composer({
   const [value, setValue] = useState(initialValue.slice(0, MAX_MESSAGE_LENGTH));
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const voice = useVoiceInput(addSpokenText);
-  const hint = voiceHint(voice.status, voice.downloadProgress);
+  const hint = voiceHint(voice.status);
   const isTranscribing = voice.status === "transcribing";
   const canSend = !isStreaming && voice.status === "idle" && value.trim() !== "";
 

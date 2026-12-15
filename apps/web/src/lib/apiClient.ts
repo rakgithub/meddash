@@ -52,6 +52,17 @@ export async function apiPost<T>(path: string, body: unknown, init?: RequestInit
   return res.json() as Promise<T>;
 }
 
+/** Sends a file (e.g. a recording) as the raw body, typed by the blob's own type. */
+export async function apiPostBlob<T>(path: string, body: Blob, init?: RequestInit): Promise<T> {
+  const res = await send(path, {
+    ...init,
+    method: "POST",
+    headers: { "Content-Type": body.type },
+    body,
+  });
+  return res.json() as Promise<T>;
+}
+
 /** For endpoints that answer 204 No Content. */
 export async function apiPostNoContent(path: string, init?: RequestInit): Promise<void> {
   await send(path, { ...init, method: "POST" });

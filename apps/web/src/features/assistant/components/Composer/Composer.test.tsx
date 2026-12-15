@@ -111,19 +111,16 @@ describe("Composer", () => {
       expect(onSend).toHaveBeenCalledWith("Headache since Monday");
     });
 
-    it("shows the one-time model download and waits to send until the text is in", async () => {
+    it("says it is transcribing and waits to send until the text is in", async () => {
       installFakeMicrophone();
       let finish: (text: string) => void = () => {};
-      vi.mocked(transcribe).mockImplementation((_recording, onProgress) => {
-        onProgress(42.4);
-        return new Promise((resolve) => (finish = resolve));
-      });
+      vi.mocked(transcribe).mockImplementation(() => new Promise((resolve) => (finish = resolve)));
       const { box } = setup({ initialValue: "Cough" });
 
       await userEvent.click(screen.getByRole("button", { name: "Speak instead of typing" }));
       await userEvent.click(screen.getByRole("button", { name: "Stop recording" }));
 
-      expect(screen.getByRole("status")).toHaveTextContent("Preparing voice input 42%…");
+      expect(screen.getByRole("status")).toHaveTextContent("Turning your speech into text…");
       const busyMic = screen.getByRole("button", { name: "Turning speech into text" });
       expect(busyMic).toBeDisabled();
       expect(busyMic).toHaveAttribute("aria-busy", "true");

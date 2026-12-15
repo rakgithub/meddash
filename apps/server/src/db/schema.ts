@@ -171,3 +171,17 @@ export const assistantTurns = pgTable(
   // Matches the window counts: one user's turns since a point in time.
   (t) => [index("assistant_turns_user_created_idx").on(t.userId, t.createdAt)],
 );
+
+// One row per voice transcription that passed its rate limit, counted apart from assistant turns so
+// a spoken message doesn't count twice. Same shape and pruning as `assistant_turns`.
+export const transcriptionRequests = pgTable(
+  "transcription_requests",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("transcription_requests_user_created_idx").on(t.userId, t.createdAt)],
+);

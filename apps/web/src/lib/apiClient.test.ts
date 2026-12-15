@@ -5,6 +5,7 @@ import {
   apiGet,
   apiPatch,
   apiPost,
+  apiPostBlob,
   apiPostNoContent,
   apiPostStream,
 } from "./apiClient";
@@ -71,6 +72,36 @@ describe("apiGet", () => {
     const error = await apiGet("/products").catch((e: unknown) => e);
 
     expect(error).toMatchObject({ status: 502, message: "Bad Gateway" });
+  });
+});
+
+describe("apiPostBlob", () => {
+  it("sends the blob as the body, typed by its own type", async () => {
+    const fetchMock = mockFetch({ ok: true, json: async () => ({ text: "hi" }) });
+    const blob = new Blob(["audio"], { type: "audio/webm;codecs=opus" });
+
+    const result = await apiPostBlob("/assistant/transcriptions", blob);
+
+    expect(fetchMock).toHaveBeenCalledWith("/api/assistant/transcriptions", {
+      method: "POST",
+      headers: { "Content-Type": "audio/webm;codecs=opus" },
+      body: blob,
+    });
+    expect(result).toEqual({ text: "hi" });
+  });
+
+  it("throws an ApiError with the server message", async () => {
+    mockFetch({
+      ok: false,
+      status: 429,
+      statusText: "Too Many Requests",
+      json: async () => ({ error: { message: "Too many messages. Please try again later." } }),
+    });
+
+    const error = await apiPostBlob("/x", new Blob(["a"])).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 429 });
   });
 });
 

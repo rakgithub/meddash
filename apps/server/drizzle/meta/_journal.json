@@ -64,6 +64,13 @@
       "when": 1795257967384,
       "tag": "0008_assistant_turns",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797352202328,
+      "tag": "0009_transcription_requests",
+      "breakpoints": true
     }
   ]
 }

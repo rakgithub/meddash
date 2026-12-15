@@ -1,108 +1,48 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { TranscribeResponse } from "./transcription.worker";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "../../../lib/apiClient";
+import { transcribe } from "./transcribe";
 
-/** A worker the test drives: it records what was posted and replies when told to. */
-class FakeWorker extends EventTarget {
-  static instances: FakeWorker[] = [];
-  posted: unknown[] = [];
-  terminate = vi.fn();
-
-  constructor() {
-    super();
-    FakeWorker.instances.push(this);
-  }
-
-  postMessage(message: unknown) {
-    this.posted.push(message);
-  }
-
-  reply(data: TranscribeResponse) {
-    this.dispatchEvent(new MessageEvent("message", { data }));
-  }
-
-  crash(message: string) {
-    this.dispatchEvent(new ErrorEvent("error", { message }));
-  }
+function mockFetch(response: Partial<Response>) {
+  const fn = vi.fn().mockResolvedValue(response);
+  vi.stubGlobal("fetch", fn);
+  return fn;
 }
-
-const samples = new Float32Array([0.1, 0.2]);
-const close = vi.fn().mockResolvedValue(undefined);
-
-beforeEach(() => {
-  vi.resetModules();
-  FakeWorker.instances = [];
-  vi.stubGlobal("Worker", FakeWorker);
-  vi.stubGlobal(
-    "AudioContext",
-    class {
-      close = close;
-      decodeAudioData = async () => ({ getChannelData: () => samples });
-    },
-  );
-});
 
 afterEach(() => vi.unstubAllGlobals());
 
-async function start(onProgress = vi.fn()) {
-  const { transcribe } = await import("./transcribe");
-  const result = transcribe(new Blob(["audio"]), onProgress);
-  // Let the decode finish so the request reaches the worker.
-  await vi.waitFor(() => expect(FakeWorker.instances[0]?.posted).toHaveLength(1));
-  const worker = FakeWorker.instances[0];
-  if (!worker) throw new Error("no worker");
-  return { transcribe, result, worker, onProgress };
-}
-
 describe("transcribe", () => {
-  it("sends the decoded audio to the worker and resolves with its text", async () => {
-    const { result, worker } = await start();
+  it("posts the recording as recorded and returns the cleaned text", async () => {
+    const fetchMock = mockFetch({
+      ok: true,
+      json: async () => ({ text: " I have a  cough [BLANK_AUDIO] " }),
+    });
+    const recording = new Blob(["audio"], { type: "audio/mp4" });
 
-    expect(worker.posted[0]).toEqual({ audio: samples });
-    worker.reply({ type: "result", text: "I have a cough" });
+    await expect(transcribe(recording)).resolves.toBe("I have a cough");
 
-    await expect(result).resolves.toBe("I have a cough");
-    expect(close).toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledWith("/api/assistant/transcriptions", {
+      method: "POST",
+      headers: { "Content-Type": "audio/mp4" },
+      body: recording,
+    });
   });
 
-  it("passes on the model download progress", async () => {
-    const { result, worker, onProgress } = await start();
-
-    worker.reply({ type: "loading", progress: 30 });
-    worker.reply({ type: "result", text: "ok" });
-
-    await result;
-    expect(onProgress).toHaveBeenCalledWith(30);
+  it("resolves an empty string when nothing was said", async () => {
+    mockFetch({ ok: true, json: async () => ({ text: "" }) });
+    await expect(transcribe(new Blob(["a"], { type: "audio/webm" }))).resolves.toBe("");
   });
 
-  it("rejects with the worker's error", async () => {
-    const { result, worker } = await start();
-
-    worker.reply({ type: "error", message: "out of memory" });
-
-    await expect(result).rejects.toThrow("out of memory");
-  });
-
-  it("reuses one worker, so the model loads once", async () => {
-    const { transcribe, result, worker } = await start();
-    worker.reply({ type: "result", text: "one" });
-    await result;
-
-    const second = transcribe(new Blob(["audio"]), vi.fn());
-    await vi.waitFor(() => expect(worker.posted).toHaveLength(2));
-    worker.reply({ type: "result", text: "two" });
-
-    await expect(second).resolves.toBe("two");
-    expect(FakeWorker.instances).toHaveLength(1);
-  });
-
-  it("starts a fresh worker after the worker itself fails", async () => {
-    const { transcribe, result, worker } = await start();
-
-    worker.crash("script failed");
-    await expect(result).rejects.toThrow("script failed");
-    expect(worker.terminate).toHaveBeenCalled();
-
-    void transcribe(new Blob(["audio"]), vi.fn());
-    await vi.waitFor(() => expect(FakeWorker.instances).toHaveLength(2));
+  it("rejects with the server's error", async () => {
+    mockFetch({
+      ok: false,
+      status: 503,
+      statusText: "Service Unavailable",
+      json: async () => ({ error: { message: "Voice input is not configured" } }),
+    });
+    const error = await transcribe(new Blob(["a"], { type: "audio/webm" })).catch(
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 503, message: "Voice input is not configured" });
   });
 });

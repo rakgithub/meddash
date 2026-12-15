@@ -5,6 +5,7 @@ import {
   installFakeMicrophone,
   removeFakeMicrophone,
 } from "../../../test/fakeMicrophone";
+import { ApiError } from "../../../lib/apiClient";
 import { transcribe } from "../api/transcribe";
 import { useVoiceInput } from "./useVoiceInput";
 
@@ -44,21 +45,15 @@ describe("useVoiceInput", () => {
     expect(result.current.error).toBeNull();
   });
 
-  it("reports the model download while the first transcription runs", async () => {
-    let finish: (text: string) => void = () => {};
-    vi.mocked(transcribe).mockImplementation((_recording, onProgress) => {
-      onProgress(42);
-      return new Promise((resolve) => (finish = resolve));
-    });
+  it("says so when voice input was used too often", async () => {
+    vi.mocked(transcribe).mockRejectedValue(new ApiError(429, "Too many messages."));
     const { result } = setup();
 
     await act(() => result.current.start());
     await act(async () => result.current.stop());
-    expect(result.current.status).toBe("transcribing");
-    expect(result.current.downloadProgress).toBe(42);
 
-    await act(async () => finish("ok"));
-    expect(result.current.downloadProgress).toBeNull();
+    expect(result.current.status).toBe("idle");
+    expect(result.current.error).toMatch(/used voice input a lot/);
   });
 
   it("says so when the mic is blocked", async () => {

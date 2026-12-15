@@ -109,7 +109,7 @@ pnpm db:migrate && pnpm db:seed
 pnpm dev                                       # http://localhost:5173
 ```
 
-Add `ANTHROPIC_API_KEY` to `apps/server/.env` to turn the assistant on. Without it, the shop works and the chat answers 503. API docs are at <http://localhost:3001/docs>.
+Add `ANTHROPIC_API_KEY` to `apps/server/.env` to turn the assistant on. Without it, the shop works and the chat answers 503. Add `GROQ_API_KEY` for voice input (the mic in the chat). API docs are at <http://localhost:3001/docs>.
 
 <details>
 <summary>🔐 Environment variables</summary>
@@ -120,6 +120,7 @@ Add `ANTHROPIC_API_KEY` to `apps/server/.env` to turn the assistant on. Without 
 | `JWT_SECRET`                   | ✅       | 32+ characters, signs the session cookie                  |
 | `ANTHROPIC_API_KEY`            |          | Turns on the assistant                                    |
 | `ASSISTANT_MODEL`              |          | Defaults to `claude-haiku-5-5`                            |
+| `GROQ_API_KEY`                 |          | Turns on voice input (Groq `whisper-large-v3-turbo`)      |
 | `OPENSEARCH_URL` / `_USERNAME` / `_PASSWORD` |  | Set all three or none. Search still runs on Postgres |
 | `PORT`, `NODE_ENV`             |          | `3001`; `production` turns on `Secure` cookies            |
 
@@ -168,7 +169,7 @@ Two Vercel projects are built from this repo. A merge to `main` deploys producti
 
 > ⚠️ Web previews call the **production** API, so test anything that writes data locally.
 
-The API project needs `DATABASE_URL` (from the Neon integration), `JWT_SECRET` and, for the assistant, `ANTHROPIC_API_KEY`.
+The API project needs `DATABASE_URL` (from the Neon integration), `JWT_SECRET` and, for the assistant, `ANTHROPIC_API_KEY` (plus `GROQ_API_KEY` for voice input).
 To seed an empty hosted database, run: `read -s "url?DATABASE_URL: "; DATABASE_URL="$url" ALLOW_REMOTE_SEED=1 pnpm db:seed; unset url`.
 
 </details>

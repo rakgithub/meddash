@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { recordAssistantTurn } from "./assistantTurns.repo.js";
+import { recordAssistantTurn, recordTranscription } from "./assistantTurns.repo.js";
 import { db } from "./client.js";
-import { assistantTurns, users } from "./schema.js";
+import { assistantTurns, transcriptionRequests, users } from "./schema.js";
 
 // Runs against the test database. Each test uses its own user, so tests never share counts.
 const MINUTE = 60_000;
@@ -97,5 +97,26 @@ describe("recordAssistantTurn", () => {
 
   it("fails for a user that does not exist", async () => {
     await expect(recordAssistantTurn(2_000_000_000, limits)).rejects.toThrow("no user");
+  });
+});
+
+describe("recordTranscription", () => {
+  async function transcriptionCount(userId: number) {
+    const rows = await db
+      .select()
+      .from(transcriptionRequests)
+      .where(eq(transcriptionRequests.userId, userId));
+    return rows.length;
+  }
+
+  it("counts transcriptions apart from assistant turns", async () => {
+    const userId = await newUser();
+    await pastTurns(userId, MINUTE, MINUTE);
+
+    expect(await recordTranscription(userId, limits)).toEqual({ allowed: true });
+    expect(await recordTranscription(userId, limits)).toEqual({ allowed: true });
+    expect((await recordTranscription(userId, limits)).allowed).toBe(false);
+    expect(await transcriptionCount(userId)).toBe(2);
+    expect(await turnCount(userId)).toBe(2);
   });
 });

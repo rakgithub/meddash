@@ -56,7 +56,6 @@ export function installFakeMicrophone() {
   const getUserMedia = vi.fn().mockResolvedValue(stream);
   vi.stubGlobal("MediaRecorder", FakeMediaRecorder);
   vi.stubGlobal("AudioContext", FakeAudioContext);
-  vi.stubGlobal("Worker", class {});
   Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia }, configurable: true });
   return { stopTrack, getUserMedia };
 }
