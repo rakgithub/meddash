@@ -20,5 +20,6 @@ PRs that need their own detail, each gets a `pr-<n>-<kebab-name>.md` next to it.
 | [Design system](design-system/)                                                           | Design system track            | Draft                        |
 | [Assistant-first redesign](assistant-first-redesign/)                                     | Assistant-first redesign track | PR 1 in progress             |
 | [Observability (OpenTelemetry)](observability/)                                           | Observability track            | Draft                        |
+| [Voice to text on the server (Groq)](voice-transcription-groq/)                           | Symptom assistant track        | In progress                  |
 
 Keep the status here in step with the `Status:` line at the top of each plan.

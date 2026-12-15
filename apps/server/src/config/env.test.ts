@@ -14,6 +14,7 @@ describe("parseEnv", () => {
       isProduction: false,
       anthropicApiKey: undefined,
       assistantModel: "claude-haiku-5-5",
+      groqApiKey: undefined,
       opensearch: undefined,
     });
   });
@@ -63,6 +64,20 @@ describe("parseEnv", () => {
 
   it("reads ANTHROPIC_API_KEY when set", () => {
     expect(parseEnv({ ...base, ANTHROPIC_API_KEY: "sk-test" }).anthropicApiKey).toBe("sk-test");
+  });
+
+  it.each([undefined, ""])("starts without GROQ_API_KEY when it is %j", (key) => {
+    expect(parseEnv({ ...base, GROQ_API_KEY: key }).groqApiKey).toBeUndefined();
+  });
+
+  it("reads GROQ_API_KEY when set", () => {
+    expect(parseEnv({ ...base, GROQ_API_KEY: "gsk_test" }).groqApiKey).toBe("gsk_test");
+  });
+
+  it("never echoes GROQ_API_KEY when another variable is invalid", () => {
+    expect(() => parseEnv({ ...base, GROQ_API_KEY: "gsk_secret", PORT: "abc" })).not.toThrow(
+      /gsk_secret/,
+    );
   });
 
   it.each([undefined, ""])("defaults ASSISTANT_MODEL to Haiku when it is %j", (model) => {

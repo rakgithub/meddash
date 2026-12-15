@@ -27,6 +27,7 @@ import {
   searchResponseSchema,
 } from "../schemas/search.schema.js";
 import { suggestQuerySchema, suggestResponseSchema } from "../schemas/suggest.schema.js";
+import { AUDIO_TYPES, transcriptionResponseSchema } from "../schemas/transcription.schema.js";
 
 const registry = new OpenAPIRegistry();
 
@@ -65,6 +66,44 @@ registry.registerPath({
       ...json(errorResponseSchema),
     },
     503: { description: "No ANTHROPIC_API_KEY is configured", ...json(errorResponseSchema) },
+  },
+});
+
+const binary = { type: "string" as const, format: "binary" };
+
+registry.registerPath({
+  method: "post",
+  path: "/assistant/transcriptions",
+  summary: "Turn a voice recording into text",
+  description:
+    "The body is the raw recording (what the browser's MediaRecorder produced), sent with its audio type as `Content-Type`; codec parameters such as `;codecs=opus` are fine. Transcribed in English by Groq's Whisper large v3 turbo. At most 4 MB (about 60 seconds is 0.5-1 MB). Rate limited per user, apart from assistant turns: 20 recordings per 10 minutes and 200 per day.",
+  tags: ["Assistant"],
+  security: [{ [cookieAuth.name]: [] }],
+  request: {
+    body: {
+      required: true,
+      content: Object.fromEntries(AUDIO_TYPES.map((type) => [type, { schema: binary }])),
+    },
+  },
+  responses: {
+    200: { description: "What was said", ...json(transcriptionResponseSchema) },
+    400: { description: "Empty recording", ...json(errorResponseSchema) },
+    401: { description: "Not signed in or session expired", ...json(errorResponseSchema) },
+    413: { description: "Recording over 4 MB", ...json(errorResponseSchema) },
+    415: {
+      description: "Content-Type is not a supported audio type",
+      ...json(errorResponseSchema),
+    },
+    429: {
+      description: "Too many recordings; `Retry-After` says how many seconds to wait",
+      headers: { "Retry-After": { description: "Seconds", schema: { type: "integer" as const } } },
+      ...json(errorResponseSchema),
+    },
+    502: { description: "The transcription service failed", ...json(errorResponseSchema) },
+    503: {
+      description: "No GROQ_API_KEY is configured, or the transcription service is at capacity",
+      ...json(errorResponseSchema),
+    },
   },
 });
 

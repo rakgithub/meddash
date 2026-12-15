@@ -1,9 +1,12 @@
 import { Router } from "express";
 import { compare, loadCompareProducts, sendMessage } from "../controllers/assistant.controller.js";
-import { recordAssistantTurn } from "../db/assistantTurns.repo.js";
+import { transcribe } from "../controllers/transcription.controller.js";
+import { recordAssistantTurn, recordTranscription } from "../db/assistantTurns.repo.js";
 import { createRateLimiter } from "../middleware/rateLimit.js";
+import { readAudio } from "../middleware/readAudio.js";
 import { requireAssistant } from "../middleware/requireAssistant.js";
 import { requireAuth } from "../middleware/requireAuth.js";
+import { requireTranscription } from "../middleware/requireTranscription.js";
 import { validateBody } from "../middleware/validate.js";
 import {
   assistantCompareBodySchema,
@@ -13,6 +16,12 @@ import {
 const MINUTE = 60 * 1000;
 
 export const ASSISTANT_RATE_LIMITS = [
+  { max: 20, windowMs: 10 * MINUTE },
+  { max: 200, windowMs: 24 * 60 * MINUTE },
+];
+
+// Each recording costs money too; counted apart from turns, so speaking a message doesn't count twice.
+export const TRANSCRIPTION_RATE_LIMITS = [
   { max: 20, windowMs: 10 * MINUTE },
   { max: 200, windowMs: 24 * 60 * MINUTE },
 ];
@@ -40,4 +49,14 @@ assistantRouter.post(
   loadCompareProducts,
   createRateLimiter(ASSISTANT_RATE_LIMITS, recordAssistantTurn),
   compare,
+);
+
+// Voice input: the raw recording in, its text out (Groq Whisper large v3 turbo).
+assistantRouter.post(
+  "/transcriptions",
+  requireAuth,
+  requireTranscription,
+  readAudio,
+  createRateLimiter(TRANSCRIPTION_RATE_LIMITS, recordTranscription),
+  transcribe,
 );

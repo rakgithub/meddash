@@ -164,6 +164,35 @@ describe("OpenAPI docs", () => {
     }
   });
 
+  it("documents /assistant/transcriptions as a cookie-auth audio upload", async () => {
+    const res = await request(app).get("/openapi.json");
+    const op = res.body.paths["/assistant/transcriptions"].post;
+    expect(op.security).toEqual([{ cookieAuth: [] }]);
+    expect(Object.keys(op.responses)).toEqual([
+      "200",
+      "400",
+      "401",
+      "413",
+      "415",
+      "429",
+      "502",
+      "503",
+    ]);
+    expect(Object.keys(op.requestBody.content)).toEqual([
+      "audio/webm",
+      "audio/mp4",
+      "audio/ogg",
+      "audio/mpeg",
+      "audio/wav",
+    ]);
+    expect(op.requestBody.content["audio/webm"].schema).toEqual({
+      type: "string",
+      format: "binary",
+    });
+    expect(op.responses["429"].headers).toHaveProperty("Retry-After");
+    expect(res.body.components.schemas).toHaveProperty("TranscriptionResponse");
+  });
+
   it("documents /assistant/compare as a cookie-auth SSE stream with its error codes", async () => {
     const res = await request(app).get("/openapi.json");
     const op = res.body.paths["/assistant/compare"].post;

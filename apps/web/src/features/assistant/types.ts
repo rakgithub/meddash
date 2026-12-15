@@ -86,3 +86,9 @@ export type AssistantEngine = (input: {
   userText: string;
   signal: AbortSignal;
 }) => AsyncIterable<MessagePart>;
+
+/** Mirrors `transcriptionResponseSchema` in apps/server/src/schemas/transcription.schema.ts. */
+export interface TranscriptionResponse {
+  /** What was said; empty when nothing was heard. */
+  text: string;
+}

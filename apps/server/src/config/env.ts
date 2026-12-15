@@ -28,6 +28,8 @@ const envSchema = z
     // Optional so the app runs without a key; the assistant endpoint answers 503 instead.
     ANTHROPIC_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     ASSISTANT_MODEL: z.preprocess(emptyToUndefined, z.string().default("claude-haiku-5-5")),
+    // Optional like ANTHROPIC_API_KEY: without it voice input answers 503 and the rest works.
+    GROQ_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     // Optional: without OPENSEARCH_URL, search runs on Postgres. Hosted OpenSearch always needs auth,
     // so a URL without credentials is a mistake, not a choice.
     OPENSEARCH_URL: z.preprocess(
@@ -62,6 +64,8 @@ export type Config = {
   isProduction: boolean;
   anthropicApiKey: string | undefined;
   assistantModel: string;
+  /** Groq key for voice transcription; undefined turns voice input off. */
+  groqApiKey: string | undefined;
   /** Undefined when OpenSearch isn't configured; search then uses Postgres. */
   opensearch: OpenSearchConfig | undefined;
 };
@@ -69,7 +73,7 @@ export type Config = {
 /**
  * Validates the environment once at startup. The error lists only variable names and
  * reasons, never values: DATABASE_URL contains the password, and JWT_SECRET,
- * ANTHROPIC_API_KEY and OPENSEARCH_PASSWORD are secrets.
+ * ANTHROPIC_API_KEY, GROQ_API_KEY and OPENSEARCH_PASSWORD are secrets.
  */
 export function parseEnv(env: NodeJS.ProcessEnv): Config {
   const result = envSchema.safeParse(env);
@@ -84,6 +88,7 @@ export function parseEnv(env: NodeJS.ProcessEnv): Config {
     isProduction: result.data.NODE_ENV === "production",
     anthropicApiKey: result.data.ANTHROPIC_API_KEY,
     assistantModel: result.data.ASSISTANT_MODEL,
+    groqApiKey: result.data.GROQ_API_KEY,
     opensearch: toOpenSearchConfig(result.data),
   };
 }
