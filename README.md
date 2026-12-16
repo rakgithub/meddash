@@ -14,12 +14,12 @@ Say how you feel, get real products from the shelf, and check out without leavin
 <br/>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/assistant-first/after-dark-desktop-home.png">
-  <img src="docs/screenshots/assistant-first/after-light-desktop-home.png" width="72%" alt="The MedDash home page: “How are you feeling today?” with a message box and three starter chips">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/home-dark.png">
+  <img src="docs/screenshots/readme/home-light.png" width="72%" alt="The MedDash home page: “Tell us how you feel.” with a message box, a mic button and two starter chips">
 </picture>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/assistant-first/after-dark-phone-pr4-chat-suggestions.png">
-  <img src="docs/screenshots/assistant-first/after-light-phone-pr4-chat-suggestions.png" width="20%" alt="The chat on a phone: suggested products with Add buttons">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/chat-phone-dark.png">
+  <img src="docs/screenshots/readme/chat-phone-light.png" width="20%" alt="The chat on a phone: suggested products with Add buttons">
 </picture>
 
 </div>
@@ -30,27 +30,36 @@ Say how you feel, get real products from the shelf, and check out without leavin
   <tr>
     <td width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/assistant-first/after-dark-desktop-pr4-chat-suggestions.png">
-        <img src="docs/screenshots/assistant-first/after-light-desktop-pr4-chat-suggestions.png" alt="Suggestions in the chat with Add buttons">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/chat-dark.png">
+        <img src="docs/screenshots/readme/chat-light.png" alt="Suggestions in the chat with Add buttons, next to the case file">
       </picture>
-      <b>🧑‍⚕️ Ask the assistant.</b> Describe how you feel. It asks a question or two, then suggests real products, each with a reason why.
+      <b>🧑‍⚕️ Ask the assistant.</b> Describe how you feel. It asks a question or two, fills in your case file, then suggests real products, each with a reason why.
     </td>
     <td width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/assistant-first/after-dark-desktop-pr4-shop-from-chat.png">
-        <img src="docs/screenshots/assistant-first/after-light-desktop-pr4-shop-from-chat.png" alt="The cart bar above the message box">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/voice-dark.png">
+        <img src="docs/screenshots/readme/voice-light.png" alt="The message box listening, with a level meter and a stop button">
       </picture>
-      <b>🛒 Shop from the chat.</b> <b>Add</b> a suggestion, watch the cart bar fill up, or jump to <b>More in Pain relief</b> and come back to the same conversation.
+      <b>🎙️ Or just say it.</b> Tap the mic, speak, tap again. Groq's Whisper turns it into text you can check before you send.
     </td>
   </tr>
   <tr>
     <td>
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/shop-dark.png">
-        <img src="docs/screenshots/readme/shop-light.png" alt="The Medicines page with search, aisles and filters">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/chat-cart-dark.png">
+        <img src="docs/screenshots/readme/chat-cart-light.png" alt="A suggestion marked In cart, with the cart bar above the message box">
       </picture>
-      <b>💊 Browse the shelves.</b> If you know what you want, <code>/shop</code> has search with autocomplete, aisles, brand and price filters, and <b>Ask</b> on every product.
+      <b>🛒 Shop from the chat.</b> <b>Add</b> a suggestion, watch the cart bar fill up, or jump to <b>More in Allergy</b> and come back to the same conversation.
     </td>
+    <td>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/shop-dark.png">
+        <img src="docs/screenshots/readme/shop-light.png" alt="The Medicines page with search, categories and filters">
+      </picture>
+      <b>💊 Browse the shelves.</b> If you know what you want, <code>/shop</code> has about 1,000 products, search with autocomplete, categories, brand and price filters, and <b>Ask</b> on every product.
+    </td>
+  </tr>
+  <tr>
     <td>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/product-dark.png">
@@ -58,21 +67,12 @@ Say how you feel, get real products from the shelf, and check out without leavin
       </picture>
       <b>🏷️ Read the label.</b> The pack facts, warnings first, then ingredients and dosage. Prescription-only products can't be added to the cart.
     </td>
-  </tr>
-  <tr>
     <td>
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/assistant-first/after-dark-desktop-pr5-cart.png">
-        <img src="docs/screenshots/assistant-first/after-light-desktop-pr5-cart.png" alt="The cart page with steppers and Place order">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/cart-dark.png">
+        <img src="docs/screenshots/readme/cart-light.png" alt="The cart page with a stepper, the order summary and Place order">
       </picture>
-      <b>🧾 Place the order.</b> The server re-checks prices and stock when you order, then the chat notes the order, with no model call.
-    </td>
-    <td>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/readme/orders-dark.png">
-        <img src="docs/screenshots/readme/orders-light.png" alt="The orders list">
-      </picture>
-      <b>📦 Track it.</b> Your orders and what was in them. Dark or light, your choice, from the account menu.
+      <b>🧾 Place the order.</b> The server re-checks prices and stock when you order, the chat notes it with no model call, and <b>Orders</b> lists what you bought. Dark or light, your choice.
     </td>
   </tr>
 </table>
@@ -82,20 +82,9 @@ Say how you feel, get real products from the shelf, and check out without leavin
 - 🚨 **Red flags skip the AI.** Chest pain, trouble breathing and other urgent signs are caught on the server, before any model call, and get a "get help now" message.
 - 🧾 **It can't invent products.** The model recommends by catalogue id, and the server checks every id.
 - 🔒 **Prescription-only stays locked.** These products are shown apart, never first, and can't be added to the cart.
-- 🙈 **No symptoms in the logs.** Message text is health data, so it is never logged.
-- ⏱️ **Sign-in and rate limits.** You need an account to chat, limited to 20 turns per 10 minutes and 200 per day.
+- 🙈 **No symptoms in the logs.** Message text is health data, so it is never logged. Voice recordings go to Groq to be transcribed and are never stored or logged by MedDash.
+- ⏱️ **Sign-in and rate limits.** You need an account to chat, limited to 20 turns per 10 minutes and 200 per day, and the same again for voice recordings, counted separately.
 - 📏 **Measured.** `pnpm assistant:eval` replays 27 scripted conversations against the real model, using code checks and a tone judge. Add `--runs 5` for pass rates.
-
-```mermaid
-flowchart LR
-  You([🙂 You]) --> Web["🪟 Web<br/>React + Vite :5173"]
-  Web -- "/api/*" --> API["🧑‍⚕️ API<br/>Express + zod :3001"]
-  API --> Flags{"🚨 Red flag?"}
-  Flags -- yes --> Alert["Get help now<br/>(no model call)"]
-  Flags -- no --> Claude["🤖 Claude<br/>tools: search, recommend"]
-  Claude <--> DB[("🗄️ Postgres :5433")]
-  API -. reindex .-> OS[("🔎 OpenSearch :9200")]
-```
 
 ## 🚀 Quick start
 
@@ -135,6 +124,7 @@ The server checks these at startup and names any that are wrong.
 | `pnpm dev`                  | Web and API together                                               |
 | `pnpm db:up` / `db:down`    | Start or stop Postgres and OpenSearch (data is kept)               |
 | `pnpm db:migrate` / `db:seed` | Apply migrations, or reset the products to the seed catalogue    |
+| `pnpm db:catalogue`         | Load the generated 1,000-product catalogue (re-runnable, never deletes) |
 | `pnpm search:reindex`       | Rebuild the OpenSearch index from Postgres                         |
 | `pnpm test` / `test:e2e`    | Unit tests, or Playwright against the real API                     |
 | `pnpm verify`               | **Definition of done**: lint, format, types, tests, build, e2e (CI runs the same) |
@@ -155,7 +145,7 @@ The zod schemas in `apps/server/src/schemas` define every request and response s
 ## 🗺️ Roadmap
 
 ✅ Catalogue, search and product pages · ✅ Accounts · ✅ AI assistant with safety and evals · ✅ Design system ·
-✅ Assistant-first redesign · ✅ Cart and orders · 🚧 Search on OpenSearch · 🔜 Checkout and Stripe payment · 🔜 Admin and security hardening
+✅ Assistant-first redesign · ✅ Cart and orders · ✅ Voice input · 🚧 Search on OpenSearch · 🔜 Checkout and Stripe payment · 🔜 Admin and security hardening
 
 Details are in [`docs/PLAN.md`](docs/PLAN.md) and [`docs/plans/`](docs/plans/README.md).
 
