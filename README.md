@@ -3,7 +3,7 @@
 # 💊 MedDash
 
 **An online pharmacy with a pharmacist that never closes.**<br/>
-Say how you feel, get real products from the shelf, and check out without leaving the chat.
+Say how you feel, get real products from the shelf, and add them to your cart without leaving the chat.
 
 ![React 19](https://img.shields.io/badge/React_19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
@@ -95,6 +95,7 @@ pnpm install
 cp apps/server/.env.example apps/server/.env   # set JWT_SECRET: openssl rand -hex 32
 pnpm db:up                                     # Postgres + OpenSearch
 pnpm db:migrate && pnpm db:seed
+pnpm db:catalogue                              # optional: the full catalogue, about 1,000 products
 pnpm dev                                       # http://localhost:5173
 ```
 
@@ -127,7 +128,7 @@ The server checks these at startup and names any that are wrong.
 | `pnpm db:catalogue`         | Load the generated 1,000-product catalogue (re-runnable, never deletes) |
 | `pnpm search:reindex`       | Rebuild the OpenSearch index from Postgres                         |
 | `pnpm test` / `test:e2e`    | Unit tests, or Playwright against the real API                     |
-| `pnpm verify`               | **Definition of done**: lint, format, types, tests, build, e2e (CI runs the same) |
+| `pnpm verify`               | **Definition of done**: lint, format, types, tests, build, e2e (CI runs the server and web checks) |
 | `pnpm assistant:eval`       | Assistant evals on the real model (costs money, so it's not in CI); results go to Langfuse when its keys are set |
 
 ## 📂 Layout
