@@ -1,4 +1,4 @@
-import type Anthropic from "@anthropic-ai/sdk";
+import type { Anthropic } from "@anthropic-ai/sdk";
 import type { AssistantMessageBody } from "../../schemas/assistant.schema.js";
 
 /**

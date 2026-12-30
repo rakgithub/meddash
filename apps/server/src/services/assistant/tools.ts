@@ -1,4 +1,4 @@
-import type Anthropic from "@anthropic-ai/sdk";
+import type { Anthropic } from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { CatalogueItem, CatalogueSearch } from "../../db/products.repo.js";
 import { type CaseFile, type MessagePart } from "../../schemas/assistant.schema.js";

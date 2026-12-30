@@ -1,4 +1,4 @@
-import type Anthropic from "@anthropic-ai/sdk";
+import type { Anthropic } from "@anthropic-ai/sdk";
 import type { NextFunction, Request, Response } from "express";
 import { config } from "../config/env.js";
 import { findProductById, findProductsByIds, searchCatalogue } from "../db/products.repo.js";
