@@ -160,9 +160,9 @@ One trace per user action, from the browser through the API, Postgres and every 
 metrics linked to it and alerts on top. No health data in any span, log or metric. Plan:
 [`docs/plans/observability/`](plans/observability/README.md).
 
-- [ ] O1 — OTel on the server: traces and the trace id
-- [ ] O2 — Structured logs linked to traces
-- [ ] O3 — Assistant instrumentation (GenAI conventions)
-- [ ] O4 — Metrics, dashboards and alerts
-- [ ] O5 — Browser: Faro, error boundary and the trace id for users
-- [ ] O6 — Production setup and runbook
+- [ ] O1 — Safe error logging
+- [ ] O2 — Grafana stack, server traces and the trace id
+- [ ] O3 — Structured logs linked to traces
+- [ ] O4 — Assistant and voice instrumentation
+- [ ] O5 — Browser: Faro, error boundary and the reference for users
+- [ ] O6 — Dashboards, alerts and runbook
