@@ -1,4 +1,4 @@
-import type Anthropic from "@anthropic-ai/sdk";
+import type { Anthropic } from "@anthropic-ai/sdk";
 import type { ModelReply, ModelStream, StreamModel } from "../services/assistant/runTurn.js";
 
 /** One scripted model reply: text streamed as deltas, then optional tool calls. */

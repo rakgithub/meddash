@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { Anthropic } from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import { anthropicClient, createAnthropicClient } from "./anthropicClient.js";
 

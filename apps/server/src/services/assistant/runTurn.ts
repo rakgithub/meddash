@@ -1,4 +1,4 @@
-import type Anthropic from "@anthropic-ai/sdk";
+import type { Anthropic } from "@anthropic-ai/sdk";
 import type { AssistantMessageBody, MessagePart } from "../../schemas/assistant.schema.js";
 import { buildMessages, SYSTEM } from "./prompt.js";
 import { redFlagAlert } from "./redFlags.js";
