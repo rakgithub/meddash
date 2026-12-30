@@ -1,6 +1,6 @@
 # Plan — Observability with OpenTelemetry
 
-Status: Draft (2026-12-09, revised 2026-12-30 after a review against the code).
+Status: PR 1 in progress (drafted 2026-12-09, revised 2026-12-30 after a review against the code).
 Roadmap entry: [Track — Observability (OpenTelemetry)](../../PLAN.md#track--observability-opentelemetry).
 Builds on: [Symptom assistant backend](../symptom-assistant-backend/README.md) (its "Tracing", "Usage dashboard"
 and "Evals in CI" ideas).
@@ -139,8 +139,8 @@ through.
 Fixes the leak above on its own, before any telemetry and with no new dependency.
 
 - `src/errors/describeError.ts`: turns an unknown error into `{ name, code?, frames }`. `code` is the Postgres
-  code, also when it sits on `cause`. The message is left out because Drizzle's and Postgres's messages can hold
-  values. `stack` repeats the message, so only what follows it is kept.
+  or system code (`ECONNREFUSED`), also when it sits on `cause`. The message is left out because Drizzle's
+  and Postgres's messages can hold values. `stack` repeats the message, so only what follows it is kept.
 - Used by `errorHandler`, the assistant controller, the DB pool listener and the shutdown handler instead of
   logging the error itself.
 - Tests: a `DrizzleQueryError` with health text in its parameters, including multi-line text that looks like a

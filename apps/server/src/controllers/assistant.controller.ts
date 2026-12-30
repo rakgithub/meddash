@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from "express";
 import { config } from "../config/env.js";
 import { findProductById, findProductsByIds, searchCatalogue } from "../db/products.repo.js";
 import { AppError } from "../errors/AppError.js";
+import { describeError } from "../errors/describeError.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import {
   compareEventSchema,
@@ -68,8 +69,7 @@ async function streamSse(
   } catch (err) {
     // After a disconnect the error is our own abort; there is no one to tell.
     if (closed) return;
-    // Logs the error only; it never contains the request body (health data).
-    console.error(err);
+    console.error("Assistant stream failed:", describeError(err));
     res.write(event("error", { message: STREAM_ERROR_MESSAGE }));
   } finally {
     res.end();

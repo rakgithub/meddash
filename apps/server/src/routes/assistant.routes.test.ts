@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { inspect } from "node:util";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../createApp.js";
@@ -122,6 +123,8 @@ describe("POST /assistant/messages", () => {
       { name: "error", data: { message: STREAM_ERROR_MESSAGE } },
     ]);
     expect(logged).toHaveBeenCalledOnce();
+    // The error's message can hold health data, so only its name, code and frames are logged.
+    expect(inspect(logged.mock.calls, { depth: null })).not.toContain("model exploded");
     logged.mockRestore();
   });
 
