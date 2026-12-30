@@ -1,6 +1,7 @@
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { config } from "../config/env.js";
+import { describeError } from "../errors/describeError.js";
 import * as schema from "./schema.js";
 
 export const pool = new pg.Pool({
@@ -12,7 +13,7 @@ export const pool = new pg.Pool({
 
 // An idle client can error (e.g. the DB restarts); without a listener that crashes the process.
 pool.on("error", (err) => {
-  console.error("Postgres pool error:", err.message);
+  console.error("Postgres pool error:", describeError(err));
 });
 
 export const db = drizzle(pool, { schema });

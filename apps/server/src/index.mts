@@ -2,6 +2,7 @@ import express from "express";
 import { createApp } from "./createApp.js";
 import { config } from "./config/env.js";
 import { pool } from "./db/client.js";
+import { describeError } from "./errors/describeError.js";
 
 // Vercel only accepts an entrypoint that imports express itself, so the top-level app is created
 // here and the real app (shared with the supertest tests) is mounted into it.
@@ -18,7 +19,7 @@ function shutdown(signal: NodeJS.Signals) {
     pool.end().then(
       () => process.exit(0),
       (err: unknown) => {
-        console.error("Failed to close the DB pool:", err);
+        console.error("Failed to close the DB pool:", describeError(err));
         process.exit(1);
       },
     );

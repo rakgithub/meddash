@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { createApp } from "../createApp.js";
@@ -99,12 +100,17 @@ describe("GET /search", () => {
     expect(all).toEqual([...all].sort((a, b) => dir * (a < b ? -1 : a > b ? 1 : 0)));
   });
 
-  it("returns 500 without internals when the database fails", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.spyOn(pool, "query").mockRejectedValue(new Error("connection refused"));
-    const res = await request(app).get("/search?q=ibu");
+  it("returns 500 without internals and logs no search text when the database fails", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const timeout = Object.assign(new Error("statement timeout"), { code: "57014" });
+    vi.spyOn(pool, "query").mockRejectedValue(timeout);
+    const res = await request(app).get("/search?q=headache");
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: { message: "Internal server error" } });
+    const output = inspect(logged.mock.calls, { depth: null });
+    expect(output).toContain("DrizzleQueryError");
+    expect(output).toContain("57014");
+    expect(output).not.toContain("headache");
   });
 
   it.each([
